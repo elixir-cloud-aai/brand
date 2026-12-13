@@ -52,6 +52,59 @@ def test_members_in_order(inputs, tmp_path):
         ]
 
 
+@pytest.fixture
+def folder(tmp_path):
+    """A folder of logo and icon files, as build/release_inputs.sh renders it."""
+    root = tmp_path / "brand-kit"
+    for name, data in [
+        ("icons/svg/grey/open.svg", b"<svg/>"),
+        ("icons/png/grey/32/open.png", b"\x89PNG"),
+        ("logos/svg/lockup-day-trimmed.svg", b"<svg id='l'/>"),
+        ("logos/ico/logomark-day-trimmed.ico", b"\x00\x00\x01\x00"),
+    ]:
+        (root / name).parent.mkdir(parents=True, exist_ok=True)
+        (root / name).write_bytes(data)
+    return root
+
+
+def test_files_from_folder(inputs, folder, tmp_path):
+    inputs["files"] = folder
+    out = build(inputs, tmp_path / "kit.zip")
+    with zipfile.ZipFile(out) as z:
+        assert z.namelist()[4:] == [
+            "logos/ico/logomark-day-trimmed.ico",
+            "logos/svg/lockup-day-trimmed.svg",
+            "icons/png/grey/32/open.png",
+            "icons/svg/grey/open.svg",
+        ]
+        assert z.read("logos/svg/lockup-day-trimmed.svg") == b"<svg id='l'/>"
+        assert {i.date_time for i in z.infolist()} == {(1980, 1, 1, 0, 0, 0)}
+
+
+def test_folder_is_reproducible(inputs, folder, tmp_path):
+    inputs["files"] = folder
+    a = build(inputs, tmp_path / "a.zip").read_bytes()
+    for path in folder.rglob("*"):
+        os.utime(path, (1_700_000_000, 1_700_000_000))
+    assert build(inputs, tmp_path / "b.zip").read_bytes() == a
+
+
+@pytest.mark.parametrize("change", ["extra", "missing", "symlink"])
+def test_bad_folder(inputs, folder, tmp_path, change):
+    if change == "extra":
+        (folder / "notes.txt").write_text("x")
+    elif change == "missing":
+        for path in sorted((folder / "icons").rglob("*"), reverse=True):
+            path.rmdir() if path.is_dir() else path.unlink()
+        (folder / "icons").rmdir()
+    else:
+        (folder / "logos" / "link.svg").symlink_to(folder / "logos/svg/lockup-day-trimmed.svg")
+    inputs["files"] = folder
+    with pytest.raises(release_zip.ReleaseZipError):
+        build(inputs, tmp_path / "kit.zip")
+    assert list(tmp_path.glob("kit.zip*")) == []
+
+
 def test_contents_are_the_inputs(inputs, tmp_path):
     out = build(inputs, tmp_path / "kit.zip")
     with zipfile.ZipFile(out) as z:
