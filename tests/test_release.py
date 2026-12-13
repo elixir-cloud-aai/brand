@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 import shutil
 import subprocess
@@ -65,9 +66,16 @@ def test_versions_agree():
     assert len(set(found.values())) == 1, found
 
 
-@pytest.mark.skipif(not (shutil.which("pdfinfo") and shutil.which("pdftotext")), reason="needs Poppler")
 def test_deck_pdf_is_the_release_export():
-    """Title, page count and no placeholder or hidden slide (README.md, "Slide template")."""
+    """Title, page count and no placeholder or hidden slide (README.md, "Slide template").
+
+    Needs Poppler (pdfinfo, pdftotext): skipped locally without it, but fails on CI (env var CI
+    set), where it guards the release.
+    """
+    if not (shutil.which("pdfinfo") and shutil.which("pdftotext")):
+        if os.environ.get("CI"):
+            pytest.fail("pdfinfo and pdftotext (Poppler) are missing: install poppler-utils")
+        pytest.skip("needs Poppler (pdfinfo, pdftotext)")
     info = subprocess.run(["pdfinfo", str(DECK)], capture_output=True, text=True, check=True).stdout
     assert re.search(r"^Title:\s+ELIXIR On-Cloud slide deck$", info, re.M), info
     assert re.search(r"^Pages:\s+14$", info, re.M), info

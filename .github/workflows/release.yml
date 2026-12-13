@@ -116,11 +116,18 @@ jobs:
           version-file: uv.lock
       - name: Install dependencies
         run: uv sync --locked --python "$(which python)"
+      # Poppler (pdfinfo, pdftotext) for the deck PDF test, which fails
+      # without it when CI is set
+      - name: Install Poppler
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends poppler-utils
       # CITATION.cff as Zenodo accepts it (a single licence string, among
-      # others; release 1.0.0 got no DOI for a list), and every input of the
-      # release assets in `dist/`
+      # others; release 1.0.0 got no DOI for a list), every input of the
+      # release assets in `dist/`, the versions, the asset lists of this
+      # workflow and the deck PDF
       - name: Check citation metadata and release inputs
-        run: .venv/bin/python -m pytest tests/test_citation.py tests/test_dist.py
+        run: .venv/bin/python -m pytest tests/test_citation.py tests/test_dist.py tests/test_release.py
       - name: Package brand-kit ZIP
         id: zip
         env:
