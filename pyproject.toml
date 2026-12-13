@@ -43,9 +43,9 @@ select = ["E", "F", "W"]
 
 [tool.ruff.format]
 # The build scripts from the drafts keep their layout until the clean-up (see below)
-exclude = ["build/{kit,brandkit,flyer,poster,deck,deck_assets,exports,geo,icons}.py"]
+exclude = ["build/{kit,brandkit,flyer,poster,deck,deck_assets,deck_round3,exports,geo,icons}.py"]
 
 [tool.ruff.lint.per-file-ignores]
 # The build scripts came from the drafts as they were (star imports of kit, long table lines);
 # cleaning them up is a follow-up, checked against byte-identical outputs
-"build/{kit,brandkit,flyer,poster,deck,deck_assets,exports,geo,icons}.py" = ["E501", "E741", "F401", "F403", "F405"]
+"build/{kit,brandkit,flyer,poster,deck,deck_assets,deck_round3,exports,geo,icons}.py" = ["E501", "E741", "F401", "F403", "F405"]
