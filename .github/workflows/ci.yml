@@ -136,7 +136,7 @@ jobs:
           .venv/bin/python -I -c '
           import sys
           sys.path.insert(0, "build")
-          import logopaths, kit, geo, brandkit, flyer, poster, deck, deck_assets, exports, release_zip
+          import logopaths, kit, geo, brandkit, flyer, poster, deck, deck_assets, deck_round3, exports, release_zip
           print("imports ok")
           '
       # Required fields, relative paths only, our own logos resolve
