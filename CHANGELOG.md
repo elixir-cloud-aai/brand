@@ -4,6 +4,16 @@ Notable changes of the ELIXIR On-Cloud brand materials. The release notes on
 GitHub (`docs/releases/<version>.md` plus GitHub's generated notes) give the
 details.
 
+## Unreleased
+
+- Release workflow: releases are published from a signed tag with the
+  organisation's shared release actions, after approval in the `release`
+  environment; every asset comes from the tagged commit (`dist/`, with the PNG
+  previews and the logo and icon files of the brand-kit ZIP, which
+  `build/release_zip.py` packages).
+- `CITATION.cff` names one licence (CC-BY-4.0), as Zenodo needs it; release
+  1.0.0 got no DOI, as Zenodo rejected the list of three licences.
+
 ## 1.0.0
 
 2026-12-13 · `51ce8f3`

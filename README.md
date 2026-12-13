@@ -26,7 +26,7 @@ On-Cloud; other uses need ELIXIR's permission (see [Licences](#licences)).
 
 | Path | What |
 |---|---|
-| [`dist/`](dist/) | Final PDFs: brand kit, flyer (A5, front and back), poster (A0), slide deck |
+| [`dist/`](dist/) | Final PDFs: brand kit, flyer (A5, front and back), poster (A0), slide deck; PNG previews (`previews/`); the logo and icon files of the brand-kit ZIP (`brand-kit-files.zip`) |
 | [`logos/`](logos/) | ELIXIR On-Cloud logos (SVG masters): lockup, wordmark, logomark; day, night, mono |
 | [`icons/`](icons/) | Icon set (SVG), one folder per palette colour |
 | [`fonts/`](fonts/) | Fonts the builds measure and draw text with, with their licences (SIL OFL 1.1) |
@@ -204,7 +204,8 @@ changes.
 
 ### Producing `dist/`
 
-The final PDFs in [`dist/`](dist/) are the build outputs, renamed:
+[`dist/`](dist/) holds the reviewed files that a release attaches or packages; the release
+workflow renders nothing. They are the build outputs, renamed:
 
 | Build output | `dist/` |
 |---|---|
@@ -212,6 +213,15 @@ The final PDFs in [`dist/`](dist/) are the build outputs, renamed:
 | `out/flyer-a5.pdf` | `elixir-on-cloud-flyer-a5.pdf` |
 | `out/poster-a0.pdf` | `elixir-on-cloud-poster-a0.pdf` |
 | PDF export of the Google Slides deck | `elixir-on-cloud-deck.pdf` |
+| `out/brand-kit-p1.png`, `out/brand-kit-p2.png` | `previews/brand-kit-p1.png`, `previews/brand-kit-p2.png` |
+| `out/flyer-front.png`, `out/flyer-back.png` | `previews/flyer-front.png`, `previews/flyer-back.png` |
+| `out/poster-a0.png` | `previews/poster-a0.png` |
+| `out/brand-kit-files.zip` (`build/exports.sh`) | `brand-kit-files.zip` |
+
+`brand-kit-files.zip` holds only the logo and icon files (SVG, PNG, ICO); replace it only when the
+logos or icons change. The release workflow packages the brand-kit ZIP from it, the brand-kit PDF,
+this guide and `LICENSES/` with `build/release_zip.py`, as `build/exports.sh` does locally
+(`out/elixir-on-cloud-brand-kit.zip`).
 
 The deck is finished in Google Slides from `out/elixir-on-cloud-deck.pptx`; its PDF export goes
 into `dist/`. `build/deck_preview.sh` renders a LibreOffice preview of the PPTX, which is not the
@@ -221,7 +231,9 @@ released deck.
 
 Each release holds the final PDFs in [`dist/`](dist/) and attaches them, with the brand-kit ZIP
 (logos and icons as SVG and PNG, logomarks also as ICO) and PNG previews, to its
-[GitHub release][releases]. In
+[GitHub release][releases]. The release workflow publishes it from a signed version tag, after a
+maintainer's approval, with the files of the tagged commit only; the steps are in
+[`docs/contributing/index.md`](docs/contributing/index.md), "Releases". In
 release 1.0.0, the slide deck PDF (`dist/elixir-on-cloud-deck.pdf`) is a pre-review version: the
 deck has not been reviewed yet ([#3](https://github.com/elixir-cloud-aai/brand/issues/3)).
 
@@ -267,6 +279,8 @@ This repository follows the [REUSE](https://reuse.software/) specification
   pack; all rights reserved
   ([`LICENSES/LicenseRef-ELIXIR-Trademark.txt`](LICENSES/LicenseRef-ELIXIR-Trademark.txt)). They
   may be used unchanged to refer to ELIXIR On-Cloud; other uses need ELIXIR's permission
+- the logo and icon files of the brand-kit ZIP (`dist/brand-kit-files.zip`): the icons CC BY 4.0,
+  the logos as the logos above (`CC-BY-4.0 AND LicenseRef-ELIXIR-Trademark`)
 - build scripts and configuration: [Apache-2.0][badge-url-license-apache]
 - fonts: [SIL Open Font License 1.1](LICENSES/OFL-1.1.txt), with each font's own licence file in
   [`fonts/`](fonts/)

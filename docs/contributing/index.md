@@ -18,8 +18,9 @@ export EOC_LOGO_DIR=/path/to/logos   # the logo folder (maintainers only), see R
 - Third-party logos never go into this repository. A new logo goes into the logo folder with its
   source note, and gets an entry in [`build/logos.toml`](../../build/logos.toml) with its owner
   and source; then `build/bbox.sh` measures its drawn area.
-- Build output (`out/`) is not committed; the final PDFs of a release go into `dist/` with its
-  release-prep pull request.
+- Build output (`out/`) is not committed; the inputs of a release's assets (the final PDFs, the
+  PNG previews and the logo and icon files) go into `dist/` with its release pull request
+  (README.md, "Producing `dist/`").
 - A change of the build scripts that should not change the designs keeps the SVG outputs byte for
   byte: build before and after the change and compare `out/*.svg`.
 
@@ -36,21 +37,50 @@ CI runs all of them except `check`.
 
 ## Releases
 
-There is no release workflow: the release assets need the third-party logos, which are not in
-this repository, and the PDFs are the reviewed files.
+The release workflow (`.github/workflows/release.yml`) publishes each release from a signed
+version tag, with the organisation's shared `check-release` and `publish-release` actions. It
+renders nothing: every asset comes from the tagged commit, so `dist/` must hold the reviewed
+files before the tag.
 
-1. A release pull request sets `version` and `date-released` in `CITATION.cff`, the version in
-   `pyproject.toml`, the entry in `CHANGELOG.md` (date and the placeholder `<squash-commit>`), the
-   final PDFs in `dist/` (README.md, "Producing `dist/`") and the curated notes
-   `docs/releases/<version>.md`.
-2. After the squash merge, a release-prep pull request (feather lane) replaces `<squash-commit>`
-   in `CHANGELOG.md` with the SHA of that squash commit.
-3. A maintainer pushes a signed tag `v<version>` on the squash commit of the release-prep pull
-   request (the last commit of the release) and creates the GitHub
-   release with the notes and the assets: the PDFs of `dist/`, the brand-kit ZIP and the PNG
-   previews.
+1. A **release pull request** into `dev` sets `version` and `date-released` in `CITATION.cff`
+   (`license` stays a single SPDX id: Zenodo rejects lists), the version in `pyproject.toml`, the
+   entry in `CHANGELOG.md` (date and the placeholder `<squash-commit>`), the inputs in `dist/`
+   (README.md, "Producing `dist/`") and the curated notes `docs/releases/<version>.md`, in the
+   format of the
+   [`publish-release` action](https://github.com/elixir-cloud-aai/.github/tree/main/actions/publish-release)
+   (intro, then `## Features`, `## Fixes`, `## Documentation`, `## Maintenance` and so on; no
+   relative links).
+2. After its squash merge, a **release-prep pull request** (feather lane) replaces
+   `<squash-commit>` in `CHANGELOG.md` with the SHA of that squash commit. The squash commit of
+   the release-prep pull request is the **release commit**; wait until CI passed for its push to
+   `dev`.
+3. A maintainer moves **`main`** forward to the release commit, a fast-forward (the `main`
+   ruleset lets only its bypass list update the branch):
 
-Zenodo archives each published release once its GitHub integration is switched on.
+   ```sh
+   git fetch origin
+   git push origin <release-commit>:main
+   ```
+
+4. The maintainer pushes a **signed, annotated tag** `v<version>` on the release commit:
+
+   ```sh
+   git tag -s v<version> -m v<version> <release-commit>
+   git push origin v<version>
+   ```
+
+5. The tag starts the release workflow. `prepare` checks the tag (annotated, signature verified
+   by GitHub, on `main`, CI passed for the commit on `dev`), the versions in `CITATION.cff` and
+   `pyproject.toml`, the curated notes, the citation metadata as Zenodo needs it and the inputs in
+   `dist/`, and packages the brand-kit ZIP (`build/release_zip.py`). `publish` waits for
+   **approval in the `release` environment** (Actions run, "Review deployments"), then creates the
+   release with the curated notes, GitHub's generated notes and the assets: the four PDFs, the
+   brand-kit ZIP and the five PNG previews.
+
+Releases and release tags are immutable: a release that fails after its tag needs a new patch
+version through the same steps (tags can't be moved). If a job fails before the release is
+published, re-run only the failed jobs. Zenodo archives each published release (with a DOI) from the
+citation metadata of the tagged commit.
 
 The brand-kit ZIP carries a copy of `README.md` as its brand guide; links in it that point into
 this repository (for example `build/`, `fonts/`, `wording.md`) don't resolve inside the ZIP. This
