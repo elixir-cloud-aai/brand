@@ -33,7 +33,12 @@ uv run python build/logopaths.py validate  # the logo manifest: fields, relative
 uv run python build/logopaths.py check     # all logo files present (needs the logo folder)
 ```
 
-CI runs all of them except `check`.
+CI runs all of them except `check`. The tests also check that the versions agree
+(`pyproject.toml`, `CITATION.cff`, the newest `docs/releases/` notes and the top `CHANGELOG.md`
+entry) and that the release workflow attaches and attests the files that `tests/test_dist.py`
+expects. The check of the deck PDF (title, 14 pages, no placeholder slide) needs Poppler
+(`pdfinfo`, `pdftotext`) and is skipped without it: run `uv run pytest -rs` locally before a
+release and make sure it didn't skip.
 
 ## Releases
 

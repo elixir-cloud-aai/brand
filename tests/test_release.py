@@ -1,0 +1,76 @@
+"""Tests of the release metadata: the workflow's asset lists, the versions and the deck PDF."""
+
+from __future__ import annotations
+
+import re
+import shutil
+import subprocess
+import sys
+import tomllib
+from pathlib import Path
+
+import pytest
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).parent))
+
+from test_dist import PDFS, PREVIEWS  # noqa: E402
+
+WORKFLOW = ROOT / ".github" / "workflows" / "release.yml"
+ZIP = "brand-kit-zip/elixir-on-cloud-brand-kit.zip"
+DECK = ROOT / "dist" / "elixir-on-cloud-deck.pdf"
+VERSION = re.compile(r"\d+\.\d+\.\d+")
+
+
+def publish_step(name: str) -> dict:
+    with WORKFLOW.open(encoding="utf-8") as f:
+        workflow = yaml.safe_load(f)
+    for step in workflow["jobs"]["publish"]["steps"]:
+        if step.get("name") == name:
+            return step
+    raise AssertionError(f"no step {name!r} in the publish job")
+
+
+def lines(text: str) -> list[str]:
+    return [line.strip() for line in text.splitlines() if line.strip()]
+
+
+def test_assets_attested_and_expected():
+    """The release's assets, the attested files and the inputs that test_dist.py checks agree."""
+    expected = sorted([*(f"dist/{p}" for p in PDFS), *(f"dist/previews/{p}" for p in PREVIEWS), ZIP])
+    assets = lines(publish_step("Create release")["with"]["assets"])
+    attested = lines(publish_step("Attest release assets")["with"]["subject-path"])
+    assert sorted(assets) == expected
+    assert sorted(attested) == expected
+    assert len(set(assets)) == len(assets)
+
+
+def versions() -> dict[str, str]:
+    with (ROOT / "pyproject.toml").open("rb") as f:
+        package = tomllib.load(f)["project"]["version"]
+    with (ROOT / "CITATION.cff").open(encoding="utf-8") as f:
+        citation = yaml.safe_load(f)["version"]
+    notes = max(
+        (p.stem for p in (ROOT / "docs" / "releases").glob("*.md") if VERSION.fullmatch(p.stem)),
+        key=lambda v: tuple(int(x) for x in v.split(".")),
+    )
+    changelog = re.search(r"^## (\S+)$", (ROOT / "CHANGELOG.md").read_text(encoding="utf-8"), re.M).group(1)
+    return {"pyproject.toml": package, "CITATION.cff": citation, "docs/releases": notes, "CHANGELOG.md": changelog}
+
+
+def test_versions_agree():
+    found = versions()
+    assert VERSION.fullmatch(found["pyproject.toml"]), found
+    assert len(set(found.values())) == 1, found
+
+
+@pytest.mark.skipif(not (shutil.which("pdfinfo") and shutil.which("pdftotext")), reason="needs Poppler")
+def test_deck_pdf_is_the_release_export():
+    """Title, page count and no placeholder or hidden slide (README.md, "Slide template")."""
+    info = subprocess.run(["pdfinfo", str(DECK)], capture_output=True, text=True, check=True).stdout
+    assert re.search(r"^Title:\s+ELIXIR On-Cloud slide deck$", info, re.M), info
+    assert re.search(r"^Pages:\s+14$", info, re.M), info
+    text = subprocess.run(["pdftotext", str(DECK), "-"], capture_output=True, text=True, check=True).stdout
+    for placeholder in ("Live demo", "Speaker name", "Event · date"):
+        assert placeholder not in text
