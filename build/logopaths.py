@@ -134,10 +134,15 @@ def validate() -> list[str]:
         One message per problem; empty if the manifest is valid.
     """
     problems = []
+    with MANIFEST.open("rb") as fh:
+        unknown = sorted(set(tomllib.load(fh)) - set(TABLES))
+    problems += [f"{MANIFEST.name}: unknown table {name!r} (known: {', '.join(TABLES)})" for name in unknown]
     for table, entries in manifest().items():
         for key, e in entries.items():
             where = f"{MANIFEST.name} {table} {key!r}"
-            missing = [field for field in ("path", "owner", "source") if not e.get(field)]
+            missing = [
+                field for field in ("path", "owner", "source") if not isinstance(e.get(field), str) or not e.get(field)
+            ]
             if missing:
                 problems.append(f"{where}: needs {', '.join(missing)}")
                 continue

@@ -137,10 +137,28 @@ def test_validate_accepts_good_manifest(manifest, tmp_path, capsys):
         'path = "thing.svg"\nowner = "X"',
         'owner = "X"\nsource = "Y"',
         'path = "missing.svg"\nowner = "X"\nsource = "Y"\nown = true',
+        'path = 5\nowner = "X"\nsource = "Y"',
+        'path = ["a.svg"]\nowner = "X"\nsource = "Y"',
     ],
-    ids=["absolute", "home", "parent", "no-owner", "no-source", "no-path", "own-missing"],
+    ids=[
+        "absolute",
+        "home",
+        "parent",
+        "no-owner",
+        "no-source",
+        "no-path",
+        "own-missing",
+        "path-number",
+        "path-list",
+    ],
 )
 def test_validate_rejects_bad_entries(manifest, capsys, entry):
     manifest(f'[svg."bad.svg"]\n{entry}\n')
     assert logopaths.main(["validate"]) == 1
     assert "bad.svg" in capsys.readouterr().out
+
+
+def test_validate_rejects_unknown_table(manifest, capsys):
+    manifest('[svgs."typo.svg"]\npath = "typo.svg"\nowner = "X"\nsource = "Y"\n')
+    assert logopaths.main(["validate"]) == 1
+    assert "svgs" in capsys.readouterr().out
