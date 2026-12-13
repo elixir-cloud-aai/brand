@@ -62,11 +62,31 @@ LH_HAND, ASC_HAND = 1.354, 1.042  # Patrick Hand
 
 L = {
     # slide 1: title
-    "title_lockup": dict(right=921.0, top=146.0, w=420.0),
+    # round 3 (review v5): lockup moved up and smaller, the title "ELIXIR On-Cloud" below it
+    "title_lockup": dict(right=921.0, top=56.0, w=340.0),
+    "title_text": dict(right=921.0, top=176.0, size=48),
     "title_positioning": dict(right=921.0, gap=16.0, size=18),
     # slide 2: why analyses travel (one graphic, no words)
     "why": dict(x=56.0, y=152.0, w=848.0, h=286.0, hub=(424.0, 44.0), hub_r=34.0, site_y=212.0,
                 site=88.0, site_dx=196.0, badge_r=18.0, arrow_gap=8.0),
+    # round 3: problem (data moved to the analysis: blocked) and solution (analysis moved to the
+    # data), side by side; one graphic at (x, y), native labels under each half
+    "why2": dict(x=56.0, y=146.0, w=848.0, h=232.0, hub_y=34.0, hub_r=30.0, site_y=172.0,
+                 site=60.0, site_dx=92.0, badge_r=13.0, arrow_gap=6.0, stop_r=10.0,
+                 head=18, head_top=386.0, cap=14, cap_gap=4.0),
+    # round 3, slide 3: ECP icon -> four work-package themes -> ELIXIR On-Cloud; Tier and Priority
+    # Area below. Slide coordinates; the graphic spans (x, y, w, h)
+    "where": dict(x=56.0, y=118.0, w=783.0, h=322.0,
+                  ecp_h=96.0, ecp_cx=136.0, ecp_label=16, ecp_label_w=170.0,
+                  rows=(150.0, 206.0, 262.0, 318.0), wp_icon=32.0, wp_x=286.0, wp_text_gap=14.0,
+                  wp_num=16, wp_theme=20, brace_l=258.0, brace_r=452.0, brace_top=132.0,
+                  brace_bot=336.0, arrow=(470.0, 524.0), lockup_x=534.0, lockup_w=300.0,
+                  prog_top=376.0, prog_icon=44.0, prog_gap=12.0, prog_x=(56.0, 420.0),
+                  prog_kind=14, prog_name=16),
+    # round 3, new slide after 3: GA4GH Driver Project
+    "ga4gh": dict(fig_x=56.0, fig_y=110.0, fig_h=322.0, credit=12, col_x=520.0, col_w=319.0,
+                  logo_y=118.0, logo_w=210.0, quote=16, quote_top=196.0, points=16,
+                  points_top=330.0),
     # slide 3: ELIXIR's slide 31, Cloud (WP4) outlined: fractions of the diagram image (measured)
     "wp4_outline": dict(l=11 / 522, t=3 / 240, r=90 / 522, b=95 / 240, colour=ORANGE, width=2.5),
     # slide 4: divider (template white box at x 0-431, y 93-251)
@@ -79,7 +99,7 @@ L = {
                     rows=(214.0, 288.0), aux_icon=24.0, aux_gap=12.0, aux_pitch=37.0, chip=40.0,
                     chip_gap=12.0, pad=CARD_P, fill=1.0, plug=18),
     # slide 7: trust
-    "trust": dict(band_top=174.0, band_bot=364.0, narrow=0.5, icon=40.0, icon_gap=12.0, head=22,
+    "trust": dict(band_top=174.0, band_bot=322.0, narrow=0.5, icon=40.0, icon_gap=12.0, head=22,
                   det=16, pad=24.0, button_h=30.0, button_gap=14.0),  # button under step 1, on the band
     # slide 8: testbed
     "testbed": dict(inset=40.0, t=44.0, cyc=196.0, label=20, hop=16, label_gap=10.0, chip=40.0,
@@ -96,12 +116,48 @@ L = {
     "cta": dict( bubble_h=44.0, bubble_pad=14.0, tail=16.0, quote=22, icon=72.0,
                 qr=104.0, qr_gap=16.0, verb=28, verb_gap=8.0, icon_gap=6.0),
     # slide 12: acknowledgements
-    "ack": dict(card=(56.0, 150.0, 848.0, 200.0), pad=22.0, cols=5, rows=(0.3, 0.7), logo_h=40.0,
-                max_w=145.0, funding_top=380.0, funding_h=40.0, funding_gap=16.0, funding=12),
+    # round 3: three rows (4, 3, 3), logos further apart; CSC, Athena RC and IIAP NAS RA 20 % larger
+    # (round-1 answer 4); the funding footer moves to the slide's footer area
+    "ack": dict(card=(56.0, 146.0, 848.0, 290.0), pad=22.0, cols=5, rows=(0.3, 0.7), logo_h=40.0,
+                max_w=145.0, funding_top=380.0, funding_h=40.0, funding_gap=16.0, funding=12,
+                row_split=(4, 3, 3), row_y=(194.0, 291.0, 388.0), col_pitch=200.0,
+                enlarge={"ack-csc": 1.2, "ack-athena-rc": 1.2, "ack-iiap-nas-ra": 1.2},
+                footer_cy=494.0),
     # slide 13: thank you
     "final": dict(contact_size=18, contact_top=318.0, right=945.0, wordmark_w=180.0,
                   wordmark=(280.0, 432.0)),  # left, vertical centre: beside the template's ELIXIR logo
+    # round 3: the EOC lockup replaces the template's ELIXIR logo; its ELIXIR part sits exactly
+    # where the template's logo was (ink 62.07, 351.98, 200.31 x 150.96 pt). Lockup ink measured at
+    # 600 dpi: whole 788-7758 x 221-2142 px, ELIXIR part 788-3093 x 302-2039 px
+    "final_lockup": dict(elixir=(62.071, 351.984, 200.312), lockup_px=(788, 221, 7758, 2142),
+                         elixir_px=(788, 302, 3093, 2039)),
 }
+
+
+def final_lockup_geom() -> tuple[float, float, float, float]:
+    """(x, y, w, h) of the lockup so that its ELIXIR part matches the template's ELIXIR logo."""
+    g = L["final_lockup"]
+    ex, ey, ew = g["elixir"]
+    lx0, ly0, lx1, ly1 = g["lockup_px"]
+    ex0, ey0, ex1, _ = g["elixir_px"]
+    s = ew / (ex1 - ex0)
+    return ex - (ex0 - lx0) * s, ey - (ey0 - ly0) * s, (lx1 - lx0) * s, (ly1 - ly0) * s
+
+
+# Third-party files in the logo folder (EOC_LOGO_DIR), named in build/logos.toml. Round 3.
+GENXT_FIXED = str(logopaths.resolve("svg", "partners/genxt.logo.svg", must_exist=False))
+GENXT_INK = (22, 13, 513, 134, 520, 150)  # drawn area in its 520 x 150 viewBox (Inkscape render)
+GA4GH_FIGURE = logopaths.resolve("png", "Network-of-standards_Story-so-Far-copy.png", must_exist=False)
+PROGRAMME_PPTX = logopaths.resolve("template", "elixir-programme-icons", must_exist=False)
+# ELIXIR Tier "Technology" and Priority Area "Federated service delivery": media in the pptx
+PROGRAMME_ICONS = {"tier-technology": "ppt/media/image6.png",
+                   "priority-federated-service-delivery": "ppt/media/image13.png"}
+
+
+def ext_svg_ratio(path: str) -> float:
+    """Width / height of the drawn area of an SVG outside the logo folder (GENXT only)."""
+    x0, y0, x1, y1, _, _ = GENXT_INK
+    return (x1 - x0) / (y1 - y0)
 
 # Partner logos for the acknowledgements, in the playbook's order: (asset name, source, kind)
 PARTNERS = [
@@ -113,7 +169,7 @@ PARTNERS = [
     ("ack-ga4gh", "partners/ga4gh.svg", "svg"),
     ("ack-nebius", "partners/NEBIUS-outline-deep-blue.svg", "svg"),
     ("ack-jan-digitrust", "partners/jan-digitrust-logo-full.svg", "svg"),
-    ("ack-genxt", "partners/genxt.logo.svg", "svg"),
+    ("ack-genxt", GENXT_FIXED, "svg-ext"),  # round 3: the fixed SVG
     ("ack-iiap-nas-ra", "iiap_nas_ra_logo.png", "png"),
 ]
 
@@ -652,9 +708,7 @@ def s7_trust(prs, n):
         text_at(s, tx, ctop - (ASC - CAP) * g["head"], [hd], g["head"], ROYAL, 700, name=hd)
         text_at(s, tx, ctop + g["head"] * CAP + 10 - (ASC - CAP) * g["det"] - 2, [det], g["det"],
                 GREY, name=det)
-    # LS Login button on the band, under "one login, every service" (left-aligned with its text)
-    bx = trust_steps_x()[0] + g["icon"] + g["icon_gap"]
-    picture(s, n, "ls-login-button", bx, cy + blk / 2 + DESC * g["det"] + g["button_gap"], alt="LS Login")
+    # round 3: no LS Login button here (it stays on the Testbed slide, as on flyer and poster)
     notes(s, n)
 
 
@@ -830,11 +884,30 @@ def ack_sizes() -> list[tuple[str, float, float]]:
     for name, src, kind in PARTNERS:
         if kind == "svg":
             r = kit.logo_ratio(src)
+        elif kind == "svg-ext":
+            r = ext_svg_ratio(src)
         else:
             with Image.open(logopaths.png(src)) as im:
                 r = im.size[0] / im.size[1]
-        h = min(g["logo_h"], g["max_w"] / r)
+        k = g.get("enlarge", {}).get(name, 1.0)  # round 3: some logos 20 % larger
+        h = min(g["logo_h"] * k, g["max_w"] * k / r)
         out.append((name, snap(h * r), snap(h)))
+    return out
+
+
+def ack_positions() -> list[tuple[str, float, float, float, float]]:
+    """Round 3: (name, x, y, w, h) of each partner logo, rows of 4, 3, 3 centred on the card."""
+    g = L["ack"]
+    cx0, _, cw, _ = g["card"]
+    mid = cx0 + cw / 2
+    sizes = ack_sizes()
+    out, i = [], 0
+    for row, n in enumerate(g["row_split"]):
+        for j in range(n):
+            name, w, h = sizes[i]
+            cx = mid + (j - (n - 1) / 2) * g["col_pitch"]
+            out.append((name, cx - w / 2, g["row_y"][row] - h / 2, w, h))
+            i += 1
     return out
 
 

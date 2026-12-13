@@ -282,6 +282,9 @@ This repository follows the [REUSE](https://reuse.software/) specification
 - the logo and icon files of the brand-kit ZIP (`dist/brand-kit-files.zip`): the icons CC BY 4.0,
   the logos as the logos above (`CC-BY-4.0 AND LicenseRef-ELIXIR-Trademark`)
 - build scripts and configuration: [Apache-2.0][badge-url-license-apache]
+- the Lucide icons "cloud" and "history" ([Lucide](https://lucide.dev/) 0.460.0), whose path data
+  [`build/deck_assets.py`](build/deck_assets.py) carries for the deck's work-package graphic:
+  [ISC](LICENSES/ISC.txt), copyright Lucide Contributors and, for portions from Feather, Cole Bemis
 - fonts: [SIL Open Font License 1.1](LICENSES/OFL-1.1.txt), with each font's own licence file in
   [`fonts/`](fonts/)
 - map data: Natural Earth, public domain

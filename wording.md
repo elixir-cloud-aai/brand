@@ -173,9 +173,21 @@ Provenance "for run owners", Accounting "per user and Node", Payments "provider-
 | why.headline | Data can't move. Analyses can. |
 | why.sub | Privacy, law and size keep life science data where it is. |
 | proof.headline | Running today |
-| join.headline | Build the federation with us |
+| join.headline (edited in the deck) | Get started with ELIXIR On-Cloud |
 | demo | [Live demo] |
 | thanks | Thank you |
+| title.name | ELIXIR On-Cloud |
+| why.left | **Moving the data** / not allowed, or too slow |
+| why.right | **Moving the analysis** / data stays, results return |
+| where.ecp | ELIXIR Compute Platform |
+| where.wps (never the official WP names) | WP2 Access · WP3 Data · WP4 Cloud · WP5 Provenance |
+| where.tier | ELIXIR Tier / Technology |
+| where.area | ELIXIR Priority Area / Federated Service Delivery |
+| ga4gh.headline | GA4GH Driver Project |
+| ga4gh.quote (GA4GH's words, ga4gh.org/about-us) | "GA4GH aims to accelerate progress in human health by establishing a shared global approach to responsible, broad, and democratised use of genomic and related health data." |
+| ga4gh.point1 | As a **Driver Project**, ELIXIR On-Cloud pilots GA4GH standards and helps guide them. |
+| ga4gh.point2 | A **voting seat** on the GA4GH Product Steering Committee. |
+| ga4gh.credit | Image: GA4GH |
 
 ## Footer (F both pages, P; D on the last slide)
 
@@ -186,6 +198,7 @@ the ELIXIR clear space, the funding sentence beside them.
 - Contact line (two spaces each side of the middle dot): elixir-on.cloud  ·  cloud-service@elixir-europe.org
 - Funding sentence (verbatim except "organization" -> "organisation"): ELIXIR On-Cloud is funded by ELIXIR, the research infrastructure for life-science data. Further contributions came through ELIXIR-STEERS, funded by the European Union under grant agreement No 101131096, and Google Summer of Code, via the GA4GH organisation.
   - Wrapped to the space: flyer 3 lines at 6 pt (each sentence starts a line), poster 2 lines at 22 pt; "No 101131096" never breaks.
+- Deck: first and last slide footer "cloud-service@elixir-europe.org  ·  elixir-on.cloud" (email first, in the template's footer style); no contact line under "Thank you".
 
 ## EU emblem
 
