@@ -232,7 +232,9 @@ released deck.
 ### Slide template
 
 The slide deck is a Google Slides template: [make a copy][slides-copy] to give a talk, or
-[view it][slides-view]. Slide 1 holds the placeholders "Speaker name" and "Event · date"; fill them
+[view it][slides-view]. The template is the master of the deck: `build/deck.py` and
+`build/deck_round3.py` built its graphics and record the review; later changes go into the
+template. Slide 1 holds the placeholders "Speaker name" and "Event · date"; fill them
 in your copy. The hidden "[Live demo]" divider is skipped when presenting.
 
 The released PDF (`dist/elixir-on-cloud-deck.pdf`) is made from a copy of the template:
