@@ -223,9 +223,26 @@ logos or icons change. The release workflow packages the brand-kit ZIP from it, 
 this guide and `LICENSES/` with `build/release_zip.py`, as `build/exports.sh` does locally
 (`out/elixir-on-cloud-brand-kit.zip`).
 
-The deck is finished in Google Slides from `out/elixir-on-cloud-deck.pptx`; its PDF export goes
-into `dist/`. `build/deck_preview.sh` renders a LibreOffice preview of the PPTX, which is not the
+The deck is finished in Google Slides (see "Slide template"); its PDF export goes into `dist/`.
+`build/deck.py` builds the first version of the deck (`out/elixir-on-cloud-deck.pptx`), and
+`build/deck_round3.py` writes the Slides API requests that applied a later review to the Google
+deck in place. `build/deck_preview.sh` renders a LibreOffice preview of the PPTX, which is not the
 released deck.
+
+### Slide template
+
+The slide deck is a Google Slides template: [make a copy][slides-copy] to give a talk, or
+[view it][slides-view]. Slide 1 holds the placeholders "Speaker name" and "Event · date"; fill them
+in your copy. The hidden "[Live demo]" divider is skipped when presenting.
+
+The released PDF (`dist/elixir-on-cloud-deck.pdf`) is made from a copy of the template:
+
+1. Make a copy of the template.
+2. In the copy, delete the speaker and event placeholders on slide 1 and the hidden "[Live demo]"
+   divider (Google's PDF export includes skipped slides).
+3. Rename the copy "ELIXIR On-Cloud slide deck": the PDF's title comes from the file name.
+4. Export it (File > Download > PDF document) and save it as `dist/elixir-on-cloud-deck.pdf`.
+5. Check the PDF: no placeholder or hidden slide, and its title (`pdfinfo`).
 
 ## Releases
 
@@ -233,9 +250,10 @@ Each release holds the final PDFs in [`dist/`](dist/) and attaches them, with th
 (logos and icons as SVG and PNG, logomarks also as ICO) and PNG previews, to its
 [GitHub release][releases]. The release workflow publishes it from a signed version tag, after a
 maintainer's approval, with the files of the tagged commit only; the steps are in
-[`docs/contributing/index.md`](docs/contributing/index.md), "Releases". In
-release 1.0.0, the slide deck PDF (`dist/elixir-on-cloud-deck.pdf`) is a pre-review version: the
-deck has not been reviewed yet ([#3](https://github.com/elixir-cloud-aai/brand/issues/3)).
+[`docs/contributing/index.md`](docs/contributing/index.md), "Releases".
+From release 1.1.0, the slide deck PDF is the reviewed deck
+([#3](https://github.com/elixir-cloud-aai/brand/issues/3)); in release 1.0.0 it was a pre-review
+version.
 
 ## Third-party logos
 
@@ -312,3 +330,5 @@ Contributions are welcome! See the organisation's [contributing guide][contribut
 [code-of-conduct]: <https://github.com/elixir-cloud-aai/.github/blob/main/CODE_OF_CONDUCT.md>
 [contributing]: <https://github.com/elixir-cloud-aai/.github/blob/main/CONTRIBUTING.md>
 [releases]: <https://github.com/elixir-cloud-aai/brand/releases>
+[slides-copy]: <https://docs.google.com/presentation/d/10lzQJc3k9cU4cWYsebr3TKruZQrlt3JnTNgWkfUJk2M/copy>
+[slides-view]: <https://docs.google.com/presentation/d/10lzQJc3k9cU4cWYsebr3TKruZQrlt3JnTNgWkfUJk2M/view>
