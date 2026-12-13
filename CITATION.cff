@@ -34,5 +34,5 @@ keywords:
 # One licence, as a single string (Zenodo rejects lists): designs and texts;
 # the abstract names the other licences
 license: CC-BY-4.0
-version: "1.0.0"
+version: "1.1.0"
 date-released: "2026-12-13"

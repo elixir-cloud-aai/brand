@@ -2,7 +2,7 @@
 # `.venv/bin/python build/<script>.py` (see README.md, "Building")
 [project]
 name = "eoc-brand"
-version = "1.0.0"
+version = "1.1.0"
 description = "ELIXIR On-Cloud brand kit, flyer, poster and slide deck: masters and build scripts"
 readme = "README.md"
 requires-python = ">=3.13"

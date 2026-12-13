@@ -4,8 +4,16 @@ Notable changes of the ELIXIR On-Cloud brand materials. The release notes on
 GitHub (`docs/releases/<version>.md` plus GitHub's generated notes) give the
 details.
 
-## Unreleased
+## 1.1.0
 
+2026-12-13 · `<squash-commit>`
+
+- Reviewed slide deck (#3): new title slide, problem and solution, the
+  deck's place in the ELIXIR Compute Platform, a GA4GH slide, a lighter trust
+  slide, the acknowledgements in three rows with the fixed GENXT logo, and a
+  new closing slide; `dist/elixir-on-cloud-deck.pdf` is the reviewed deck
+  without placeholders or hidden slides. The deck is a Google Slides template
+  (README.md, "Slide template").
 - Release workflow: releases are published from a signed tag with the
   organisation's shared release actions, after approval in the `release`
   environment; every asset comes from the tagged commit (`dist/`, with the PNG
