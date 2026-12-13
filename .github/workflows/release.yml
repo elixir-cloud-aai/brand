@@ -8,7 +8,8 @@
 # brand-kit ZIP from the committed files (`build/release_zip.py`, recording
 # its SHA-256). `publish` creates the GitHub release with the curated notes,
 # GitHub's generated notes and the assets, whose build provenance it attests
-# first, after approval in the `release` environment. See "Releases" in `docs/contributing/index.md`.
+# first, after approval in the `release` environment, which `prepare` checks
+# exists with its protection. See "Releases" in `docs/contributing/index.md`.
 #
 # Every asset comes from the tagged commit: the PDFs of `dist/`, the PNG
 # previews of `dist/previews/` and the brand-kit ZIP, which only packages
@@ -65,15 +66,42 @@ jobs:
           version="$(python -I -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')"
           echo "version=${version}" >> "${GITHUB_OUTPUT}"
       # Guards against accidental releases, e.g., of unmerged or untested
-      # commits; the `release` environment's protection rules (required
-      # reviewer) are what control publishing. Runs nothing of the tagged
-      # commit, so that the steps below only run once the tag is verified
-      # and the commit is on `main`
+      # commits. Runs nothing of the tagged commit, so that the steps below
+      # only run once the tag is verified and the commit is on `main`
       - name: Check release tag and commit
         id: release
         uses: elixir-cloud-aai/.github/actions/check-release@dcd7fa1486ed33b3d7f680d00510de71bfbfb82e # v1.3.0
         with:
           version: ${{ steps.package.outputs.version }}
+      # The approval in the `release` environment (required reviewer, tags
+      # `v*` only) guards this workflow's path against accidents: a release
+      # waits for the maintainer. It does not stop people with write access,
+      # who can change workflows. GitHub creates an environment that a job
+      # names but that doesn't exist, without any protection, so `publish`
+      # would run unapproved: fail unless `release` exists with a required
+      # reviewer and a deployment policy that allows only tags `v*`
+      - name: Check release environment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          if ! environment="$(gh api "repos/${REPOSITORY}/environments/release")"; then
+              echo "::error::No environment 'release' (or it can't be read): create it with a required reviewer and a deployment policy for tags v* (docs/contributing/index.md, \"Releases\")"
+              exit 1
+          fi
+          reviewers="$(jq '[.protection_rules[]? | select(.type == "required_reviewers") | .reviewers | length] | add // 0' <<< "${environment}")"
+          if [[ ! "${reviewers}" =~ ^[0-9]+$ || "${reviewers}" -lt 1 ]]; then
+              echo "::error::Environment 'release' has no required reviewer"
+              exit 1
+          fi
+          custom="$(jq -r '.deployment_branch_policy.custom_branch_policies // false' <<< "${environment}")"
+          policies="$(gh api "repos/${REPOSITORY}/environments/release/deployment-branch-policies" \
+              --jq '[.branch_policies[] | "\(.type // "branch") \(.name)"] | sort | join(",")')"
+          if [[ "${custom}" != "true" || "${policies}" != "tag v*" ]]; then
+              echo "::error::Environment 'release' must allow deployments from tags v* only (found: custom policies ${custom}, '${policies}')"
+              exit 1
+          fi
+          echo "Environment 'release': ${reviewers} required reviewer(s), deployments from tags v* only"
       # The curated notes, the tags and the existing releases, before
       # anything is published
       - name: Check release notes

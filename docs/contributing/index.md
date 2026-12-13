@@ -51,9 +51,10 @@ files before the tag.
    (intro, then `## Features`, `## Fixes`, `## Documentation`, `## Maintenance` and so on; no
    relative links).
 2. After its squash merge, a **release-prep pull request** (feather lane) replaces
-   `<squash-commit>` in `CHANGELOG.md` with the SHA of that squash commit. The squash commit of
-   the release-prep pull request is the **release commit**; wait until CI passed for its push to
-   `dev`.
+   `<squash-commit>` in `CHANGELOG.md` with the SHA of that squash commit and sets
+   `date-released` in `CITATION.cff` and the date of the `CHANGELOG.md` entry to the day of the
+   tag. The squash commit of the release-prep pull request is the **release commit**; wait until
+   CI passed for its push to `dev`.
 3. A maintainer moves **`main`** forward to the release commit, a fast-forward (the `main`
    ruleset lets only its bypass list update the branch):
 
@@ -71,8 +72,9 @@ files before the tag.
 
 5. The tag starts the release workflow. `prepare` checks the tag (annotated, signature verified
    by GitHub, on `main`, CI passed for the commit on `dev`), the versions in `CITATION.cff` and
-   `pyproject.toml`, the curated notes, the citation metadata as Zenodo needs it and the inputs in
-   `dist/`, and packages the brand-kit ZIP (`build/release_zip.py`). `publish` waits for
+   `pyproject.toml`, the curated notes, the `release` environment (see below), the citation
+   metadata as Zenodo needs it and the inputs in `dist/`, and packages the brand-kit ZIP
+   (`build/release_zip.py`). `publish` waits for
    **approval in the `release` environment** (Actions run, "Review deployments"), then creates the
    release with the curated notes, GitHub's generated notes and the assets: the four PDFs, the
    brand-kit ZIP and the five PNG previews. Before that, it attests each asset's build provenance
@@ -86,6 +88,12 @@ files before the tag.
        --signer-workflow elixir-cloud-aai/brand/.github/workflows/release.yml
    done
    ```
+
+**The `release` environment** must exist with a required reviewer and a deployment policy that
+allows only tags `v*`; `prepare` fails otherwise, because GitHub creates an environment that a job
+names but that doesn't exist, without any protection. The approval guards the workflow's path
+against accidents (a release waits for the maintainer); it doesn't stop people with write access
+to the repository, who can change the workflows.
 
 Releases and release tags are immutable: a release that fails after its tag needs a new patch
 version through the same steps (tags can't be moved). If a job fails before the release is
