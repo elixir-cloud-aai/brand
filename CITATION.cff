@@ -8,7 +8,11 @@ abstract: >-
   wording, and the scripts that build the brand kit, an A5 flyer, an A0 poster
   and a slide deck from them. The releases carry the finished files: PDFs of
   the brand kit, flyer, poster and deck, and a ZIP with every logo and icon as
-  SVG, PNG and ICO.
+  SVG, PNG and ICO. Licences: designs and texts CC BY 4.0, build scripts
+  Apache-2.0, fonts OFL-1.1. The ELIXIR On-Cloud logos are trademarks of
+  ELIXIR, and the PDFs show logos of partners, tools and funders; these logos
+  remain their owners' property and are not licensed under CC BY (see
+  LICENSES/ in the repository).
 type: software
 authors:
   - given-names: Alexander

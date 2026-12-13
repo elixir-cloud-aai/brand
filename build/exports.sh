@@ -18,7 +18,8 @@ echo "png: $(find .. -name '*.png' | wc -l)  ico: $(ls ico | wc -l)"
 cd ..
 cp ../brand-kit.pdf elixir-on-cloud-brand-kit.pdf
 cp ../../README.md README.md
+cp -r ../../LICENSES LICENSES
 rm -f ../elixir-on-cloud-brand-kit.zip
-zip -qr ../elixir-on-cloud-brand-kit.zip elixir-on-cloud-brand-kit.pdf README.md logos icons
-rm elixir-on-cloud-brand-kit.pdf README.md
+zip -qr ../elixir-on-cloud-brand-kit.zip elixir-on-cloud-brand-kit.pdf README.md LICENSES logos icons
+rm -r elixir-on-cloud-brand-kit.pdf README.md LICENSES
 echo "zip: out/elixir-on-cloud-brand-kit.zip"

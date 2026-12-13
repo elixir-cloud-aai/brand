@@ -43,9 +43,10 @@ this repository, and the PDFs are the reviewed files.
    `pyproject.toml`, the entry in `CHANGELOG.md` (date and the placeholder `<squash-commit>`), the
    final PDFs in `dist/` (README.md, "Producing `dist/`") and the curated notes
    `docs/releases/<version>.md`.
-2. After the squash merge, a release-prep pull request (feather lane) sets the CHANGELOG SHA to
-   the merge commit before tagging.
-3. A maintainer pushes a signed tag `v<version>` on the merged commit and creates the GitHub
+2. After the squash merge, a release-prep pull request (feather lane) replaces `<squash-commit>`
+   in `CHANGELOG.md` with the SHA of that squash commit.
+3. A maintainer pushes a signed tag `v<version>` on the squash commit of the release-prep pull
+   request (the last commit of the release) and creates the GitHub
    release with the notes and the assets: the PDFs of `dist/`, the brand-kit ZIP and the PNG
    previews.
 

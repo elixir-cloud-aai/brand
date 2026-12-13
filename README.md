@@ -257,7 +257,8 @@ This repository follows the [REUSE](https://reuse.software/) specification
 ([`REUSE.toml`](REUSE.toml), texts in [`LICENSES/`](LICENSES/)):
 
 - designs and texts (icons, wording, brand guide, release notes): [CC BY 4.0][badge-url-license-cc]
-- the final PDFs in `dist/`: `CC-BY-4.0 AND LicenseRef-ELIXIR-Trademark AND
+- the final PDFs in `dist/` and the release assets made from them (PNG previews, the PDF in the
+  brand-kit ZIP): `CC-BY-4.0 AND LicenseRef-ELIXIR-Trademark AND
   LicenseRef-ThirdPartyLogos`: the designs are CC BY 4.0; the ELIXIR On-Cloud logos and the logos
   of partners, tools, funders and ELIXIR that they show stay their owners' property and are not
   licensed under CC BY ([`LICENSES/LicenseRef-ThirdPartyLogos.txt`](LICENSES/LicenseRef-ThirdPartyLogos.txt))
