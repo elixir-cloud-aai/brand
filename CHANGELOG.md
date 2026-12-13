@@ -14,14 +14,14 @@ details.
   new closing slide; `dist/elixir-on-cloud-deck.pdf` is the reviewed deck
   without placeholders or hidden slides. The deck is a Google Slides template
   (README.md, "Slide template").
-- Release workflow: releases are published from a signed tag with the
+- Release workflow (#8): releases are published from a signed tag with the
   organisation's shared release actions, after approval in the `release`
   environment; every asset comes from the tagged commit (`dist/`, with the PNG
   previews and the logo and icon files of the brand-kit ZIP, which
   `build/release_zip.py` packages); each attached file gets an attestation of
   its build provenance.
-- `CITATION.cff` names one licence (CC-BY-4.0), as Zenodo needs it; release
-  1.0.0 got no DOI, as Zenodo rejected the list of three licences.
+- `CITATION.cff` names one licence (CC-BY-4.0), as Zenodo needs it (#9);
+  release 1.0.0 got no DOI, as Zenodo rejected the list of three licences.
 
 ## 1.0.0
 
