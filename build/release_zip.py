@@ -4,9 +4,12 @@ The ZIP holds the overview PDF, the brand guide (README.md), the licence texts a
 icon file (SVG, PNG, ICO). The logo and icon files come from a files archive that holds only
 `logos/` and `icons/` (`build/exports.sh` writes it as `out/brand-kit-files.zip`; a release
 commits it as `dist/brand-kit-files.zip`), copied member by member with the same bytes; the other
-members are added with a fixed timestamp and mode, so that the same inputs always give the same
-ZIP, byte for byte. Nothing is rendered here: the release workflow runs this script on the files
-of the tagged commit, without Inkscape and without third-party logos.
+members are added with a fixed timestamp and mode. The same inputs give the same ZIP, byte for
+byte, in the same environment: the members are compressed again with Python's zlib, whose output
+can differ between zlib versions (the release workflow builds the ZIP once, in `prepare`, and
+checks the copy that `publish` attaches by its SHA-256). Nothing is rendered here: the release
+workflow runs this script on the files of the tagged commit, without Inkscape and without
+third-party logos.
 
 Usage: release_zip.py --files <files.zip> --pdf <brand-kit.pdf> --out <zip>
                       [--readme README.md] [--licenses LICENSES]
@@ -60,14 +63,18 @@ def build(files: Path, pdf: Path, readme: Path, licenses: Path, out: Path) -> Pa
             raise ReleaseZipError(f"duplicate member in the files archive: {', '.join(dups)}")
         out.parent.mkdir(parents=True, exist_ok=True)
         tmp = out.with_name(out.name + ".part")
-        with zipfile.ZipFile(tmp, "w") as dst:
-            dst.writestr(_info(PDF_NAME), pdf.read_bytes(), compresslevel=9)
-            dst.writestr(_info("README.md"), readme.read_bytes(), compresslevel=9)
-            for text in texts:
-                dst.writestr(_info(f"LICENSES/{text.name}"), text.read_bytes(), compresslevel=9)
-            for info in infos:
-                dst.writestr(info, src.read(info), compress_type=info.compress_type)
-        tmp.replace(out)
+        try:
+            with zipfile.ZipFile(tmp, "w") as dst:
+                dst.writestr(_info(PDF_NAME), pdf.read_bytes(), compresslevel=9)
+                dst.writestr(_info("README.md"), readme.read_bytes(), compresslevel=9)
+                for text in texts:
+                    dst.writestr(_info(f"LICENSES/{text.name}"), text.read_bytes(), compresslevel=9)
+                for info in infos:
+                    dst.writestr(info, src.read(info), compress_type=info.compress_type)
+            tmp.replace(out)
+        finally:
+            # A failed build leaves no partial ZIP
+            tmp.unlink(missing_ok=True)
     return out
 
 

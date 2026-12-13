@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import sys
 import zipfile
 from pathlib import Path
@@ -62,9 +63,31 @@ def test_contents_are_the_inputs(inputs, tmp_path):
 
 def test_reproducible(inputs, tmp_path):
     a = build(inputs, tmp_path / "a.zip").read_bytes()
-    (inputs["readme"]).touch()
+    for path in (inputs["pdf"], inputs["readme"], *inputs["licenses"].iterdir()):
+        os.utime(path, (1_700_000_000, 1_700_000_000))
     b = build(inputs, tmp_path / "b.zip").read_bytes()
     assert a == b
+
+
+def test_added_members_have_fixed_timestamp(inputs, tmp_path):
+    out = build(inputs, tmp_path / "kit.zip")
+    with zipfile.ZipFile(out) as z:
+        for name in ("elixir-on-cloud-brand-kit.pdf", "README.md", "LICENSES/CC-BY-4.0.txt"):
+            assert z.getinfo(name).date_time == (1980, 1, 1, 0, 0, 0)
+
+
+def test_corrupt_files_archive(inputs, tmp_path):
+    inputs["files"].write_bytes(b"not a zip")
+    with pytest.raises(zipfile.BadZipFile):
+        build(inputs, tmp_path / "kit.zip")
+    assert list(tmp_path.glob("kit.zip*")) == []
+
+
+def test_missing_pdf_leaves_nothing(inputs, tmp_path):
+    inputs["pdf"].unlink()
+    with pytest.raises(FileNotFoundError):
+        build(inputs, tmp_path / "kit.zip")
+    assert list(tmp_path.glob("kit.zip*")) == []
 
 
 @pytest.mark.parametrize(
@@ -104,6 +127,12 @@ def test_command_line(inputs, tmp_path, capsys):
     assert release_zip.main(argv) == 0
     assert out.is_file()
     assert str(out) in capsys.readouterr().out
+
+
+def test_command_line_without_pdf(inputs, tmp_path):
+    with pytest.raises(SystemExit) as e:
+        release_zip.main(["--files", str(inputs["files"]), "--out", str(tmp_path / "k.zip")])
+    assert e.value.code == 2
 
 
 def test_command_line_error(inputs, tmp_path, capsys):
