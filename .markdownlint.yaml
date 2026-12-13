@@ -1,0 +1,20 @@
+# Default markdownlint configuration
+default: true
+
+# Exclude line length rule (MD013): the brand guide and the wording sheet
+# have long table rows
+MD013: false
+
+# Allow duplicate headings (MD024) if they are nested under different parents
+MD024:
+  siblings_only: true
+
+# Compact tables (`|---|`), as the brand guide writes them (MD060)
+MD060: false
+
+# Inline HTML (MD033): the logo with its dark-mode variant in README.md
+MD033: false
+
+# The release notes start with the intro paragraph, without a heading (the
+# release title is the heading on GitHub)
+MD041: false

@@ -1,0 +1,8 @@
+Natural Earth: public domain
+
+The map data in data/ (ne_50m_admin_0_countries.geojson) is from Natural Earth
+(https://www.naturalearthdata.com/), which places its map data in the public
+domain; see its terms of use:
+https://www.naturalearthdata.com/about/terms-of-use/
+
+Suggested credit: "Made with Natural Earth."

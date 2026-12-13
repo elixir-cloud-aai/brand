@@ -1,0 +1,23 @@
+# Build outputs (PDF, PNG, ICO, ZIP, PPTX and the generated SVGs): release
+# assets, never committed
+out/
+
+# Virtual environment and caches (kept in the checkout)
+.venv/
+.cache/
+__pycache__/
+*.py[cod]
+.ruff_cache/
+
+# Local secrets and settings; only examples are committed
+.env
+.env.*
+!.env.example
+.envrc
+
+# Editors and operating systems
+.idea/
+.vscode/
+*.swp
+*~
+.DS_Store

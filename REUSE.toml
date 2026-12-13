@@ -1,0 +1,83 @@
+# SPDX-FileCopyrightText: 2026 ELIXIR On-Cloud <cloud-service@elixir-europe.org>
+#
+# SPDX-License-Identifier: Apache-2.0
+
+# Licences of this repository (https://reuse.software/): designs and texts
+# CC BY 4.0, our logos ELIXIR trademark (all rights reserved), build scripts and configuration Apache-2.0, fonts SIL OFL 1.1
+# (each font with its own licence file in fonts/), map data public domain.
+# Later annotations win over earlier ones for the same file. Third-party
+# logos are not in this repository (see README.md, "Third-party logos").
+version = 1
+SPDX-PackageName = "brand"
+SPDX-PackageSupplier = "ELIXIR On-Cloud <cloud-service@elixir-europe.org>"
+SPDX-PackageDownloadLocation = "https://github.com/elixir-cloud-aai/brand"
+
+# Designs and texts: icons, wording, brand guide, docs, metadata
+[[annotations]]
+path = ["icons/**", "wording.md", "README.md", "CHANGELOG.md", "CITATION.cff", "docs/**"]
+SPDX-FileCopyrightText = "2026 ELIXIR On-Cloud <cloud-service@elixir-europe.org>"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+# The ELIXIR On-Cloud logos: trademarks of ELIXIR, based on ELIXIR's
+# official logo pack; not under CC BY (LICENSES/LicenseRef-ELIXIR-Trademark.txt)
+[[annotations]]
+path = "logos/**"
+SPDX-FileCopyrightText = "ELIXIR"
+SPDX-License-Identifier = "LicenseRef-ELIXIR-Trademark"
+
+# The final PDFs (brand kit, flyer, poster, deck). The designs are CC BY 4.0;
+# the ELIXIR On-Cloud logos and the third-party logos they show keep their
+# owners' rights (README.md, "Licences")
+[[annotations]]
+path = "dist/**"
+SPDX-FileCopyrightText = "2026 ELIXIR On-Cloud <cloud-service@elixir-europe.org>"
+SPDX-License-Identifier = "CC-BY-4.0 AND LicenseRef-ELIXIR-Trademark AND LicenseRef-ThirdPartyLogos"
+
+# Build scripts, their data and the repository configuration
+[[annotations]]
+path = [
+    "build/**",
+    "tests/**",
+    ".github/**",
+    "pyproject.toml",
+    "uv.lock",
+    ".gitignore",
+    ".editorconfig",
+    ".markdownlint.yaml",
+    ".pre-commit-config.yaml",
+    ".gitleaks.toml",
+]
+SPDX-FileCopyrightText = "2026 ELIXIR On-Cloud <cloud-service@elixir-europe.org>"
+SPDX-License-Identifier = "Apache-2.0"
+
+# Fonts (unchanged files from Google Fonts) and their licence texts
+[[annotations]]
+path = ["fonts/OpenSans-*.ttf", "fonts/OFL-OpenSans.txt"]
+SPDX-FileCopyrightText = "2020 The Open Sans Project Authors (https://github.com/googlefonts/opensans)"
+SPDX-License-Identifier = "OFL-1.1"
+
+[[annotations]]
+path = ["fonts/Merriweather-VF.ttf", "fonts/OFL-Merriweather.txt"]
+SPDX-FileCopyrightText = "2020 The Merriweather Project Authors (https://github.com/EbenSorkin/Merriweather4)"
+SPDX-License-Identifier = "OFL-1.1"
+
+[[annotations]]
+path = ["fonts/Caveat-VF.ttf", "fonts/OFL-Caveat.txt"]
+SPDX-FileCopyrightText = "2014 The Caveat Project Authors (https://github.com/googlefonts/caveat)"
+SPDX-License-Identifier = "OFL-1.1"
+
+[[annotations]]
+path = ["fonts/PatrickHand-Regular.ttf", "fonts/OFL-PatrickHand.txt"]
+SPDX-FileCopyrightText = "2010-2012 Patrick Wagesreiter"
+SPDX-License-Identifier = "OFL-1.1"
+
+[[annotations]]
+path = ["fonts/GochiHand-Regular.ttf", "fonts/OFL-GochiHand.txt"]
+SPDX-FileCopyrightText = "2011 Juan Pablo del Peral, Huerta Tipografica"
+SPDX-License-Identifier = "OFL-1.1"
+
+# Map data: Natural Earth, public domain
+[[annotations]]
+path = "data/**"
+SPDX-FileCopyrightText = "Natural Earth (https://www.naturalearthdata.com/)"
+SPDX-License-Identifier = "LicenseRef-NaturalEarth-PublicDomain"
