@@ -10,6 +10,10 @@ The build scripts name every logo by a logical key (e.g. ``tech/kubernetes.svg``
 
 Each template can also be set directly with the environment variable named in its ``env`` field.
 
+With the environment variable ``EOC_OWN_LOGOS_ONLY`` set (non-empty), resolving anything but our
+own logos fails (``ThirdPartyLogoError``), even when the file need not exist: builds that must not
+read third-party files (the release inputs, ``build/release_inputs.sh``) set it.
+
 Usage as a script::
 
     python build/logopaths.py list [svg|png|template]   # key<TAB>resolved path
@@ -37,6 +41,12 @@ DEFAULT_LOGO_DIR = "~/Work/shared/logos"
 """Logo folder used when ``EOC_LOGO_DIR`` is not set."""
 TABLES = ("svg", "png", "template")
 """Tables of the manifest."""
+OWN_ONLY_ENV = "EOC_OWN_LOGOS_ONLY"
+"""Environment variable that limits resolving to our own logos."""
+
+
+class ThirdPartyLogoError(RuntimeError):
+    """A file other than our own logos was resolved while ``EOC_OWN_LOGOS_ONLY`` is set."""
 
 
 def logo_dir() -> Path:
@@ -92,9 +102,13 @@ def resolve(table: str, key: str, must_exist: bool = True) -> Path:
 
     Raises:
         FileNotFoundError: ``must_exist`` and the file is missing.
+        ThirdPartyLogoError: ``EOC_OWN_LOGOS_ONLY`` is set and the key is not one of our own
+            logos (or its ``env`` override is set).
     """
     e = entry(table, key)
     env = e.get("env")
+    if os.environ.get(OWN_ONLY_ENV) and (not e.get("own") or (env and os.environ.get(env))):
+        raise ThirdPartyLogoError(f"{table} {key!r}: not one of our own logos, and {OWN_ONLY_ENV} is set")
     if env and os.environ.get(env):
         path = Path(os.environ[env]).expanduser()
     elif e.get("own"):
