@@ -17,7 +17,7 @@
 The brand of [ELIXIR On-Cloud](https://elixir-on.cloud/): the brand guide below, our logos, icons,
 fonts and wording, and the scripts that build the brand kit, the flyer, the poster and the slide
 deck from them. The final PDFs are in [`dist/`](dist/); each [release][releases] also carries the
-brand-kit ZIP with every logo and icon as SVG, PNG and ICO, and PNG previews.
+brand-kit ZIP with every logo and icon as SVG and PNG (logomarks also as ICO), and PNG previews.
 
 The ELIXIR On-Cloud logos are trademarks of ELIXIR: use them unchanged to refer to ELIXIR
 On-Cloud; other uses need ELIXIR's permission (see [Licences](#licences)).
@@ -220,7 +220,8 @@ released deck.
 ## Releases
 
 Each release holds the final PDFs in [`dist/`](dist/) and attaches them, with the brand-kit ZIP
-(logos and icons as SVG, PNG and ICO) and PNG previews, to its [GitHub release][releases]. In
+(logos and icons as SVG and PNG, logomarks also as ICO) and PNG previews, to its
+[GitHub release][releases]. In
 release 1.0.0, the slide deck PDF (`dist/elixir-on-cloud-deck.pdf`) is a pre-review version: the
 deck has not been reviewed yet ([#3](https://github.com/elixir-cloud-aai/brand/issues/3)).
 
