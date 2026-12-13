@@ -1,0 +1,112 @@
+"""Tests of build/release_zip.py: the brand-kit ZIP of a release."""
+
+from __future__ import annotations
+
+import sys
+import zipfile
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "build"))
+
+import release_zip  # noqa: E402
+
+
+@pytest.fixture
+def inputs(tmp_path):
+    """A files archive, an overview PDF, a guide and a licence folder."""
+    files = tmp_path / "brand-kit-files.zip"
+    with zipfile.ZipFile(files, "w") as z:
+        z.writestr("logos/", "")
+        z.writestr("logos/svg/lockup-day-trimmed.svg", "<svg/>")
+        z.writestr("icons/png/grey/32/open.png", b"\x89PNG")
+    pdf = tmp_path / "brand-kit.pdf"
+    pdf.write_bytes(b"%PDF-1.7")
+    readme = tmp_path / "README.md"
+    readme.write_text("# Guide\n", encoding="utf-8")
+    licenses = tmp_path / "LICENSES"
+    licenses.mkdir()
+    (licenses / "CC-BY-4.0.txt").write_text("CC BY\n", encoding="utf-8")
+    (licenses / "Apache-2.0.txt").write_text("Apache\n", encoding="utf-8")
+    return {"files": files, "pdf": pdf, "readme": readme, "licenses": licenses}
+
+
+def build(inputs, out):
+    release_zip.build(inputs["files"], inputs["pdf"], inputs["readme"], inputs["licenses"], out)
+    return out
+
+
+def test_members_in_order(inputs, tmp_path):
+    out = build(inputs, tmp_path / "kit.zip")
+    with zipfile.ZipFile(out) as z:
+        assert z.namelist() == [
+            "elixir-on-cloud-brand-kit.pdf",
+            "README.md",
+            "LICENSES/Apache-2.0.txt",
+            "LICENSES/CC-BY-4.0.txt",
+            "logos/",
+            "logos/svg/lockup-day-trimmed.svg",
+            "icons/png/grey/32/open.png",
+        ]
+
+
+def test_contents_are_the_inputs(inputs, tmp_path):
+    out = build(inputs, tmp_path / "kit.zip")
+    with zipfile.ZipFile(out) as z:
+        assert z.read("elixir-on-cloud-brand-kit.pdf") == b"%PDF-1.7"
+        assert z.read("README.md") == b"# Guide\n"
+        assert z.read("LICENSES/CC-BY-4.0.txt") == b"CC BY\n"
+        assert z.read("icons/png/grey/32/open.png") == b"\x89PNG"
+
+
+def test_reproducible(inputs, tmp_path):
+    a = build(inputs, tmp_path / "a.zip").read_bytes()
+    (inputs["readme"]).touch()
+    b = build(inputs, tmp_path / "b.zip").read_bytes()
+    assert a == b
+
+
+@pytest.mark.parametrize(
+    "name",
+    ["README.md", "fonts/x.ttf", "../logos/x.svg", "/logos/x.svg", "logos/../x.svg", "logos\\x.svg"],
+)
+def test_files_archive_holds_only_logos_and_icons(inputs, tmp_path, name):
+    with zipfile.ZipFile(inputs["files"], "a") as z:
+        z.writestr(name, "x")
+    with pytest.raises(release_zip.ReleaseZipError, match="unexpected member"):
+        build(inputs, tmp_path / "kit.zip")
+
+
+def test_files_archive_without_duplicates(inputs, tmp_path):
+    with pytest.warns(UserWarning), zipfile.ZipFile(inputs["files"], "a") as z:
+        z.writestr("logos/svg/lockup-day-trimmed.svg", "<svg/>")
+    with pytest.raises(release_zip.ReleaseZipError, match="duplicate member"):
+        build(inputs, tmp_path / "kit.zip")
+
+
+def test_no_licences(inputs, tmp_path):
+    for f in inputs["licenses"].iterdir():
+        f.unlink()
+    with pytest.raises(release_zip.ReleaseZipError, match="no licence texts"):
+        build(inputs, tmp_path / "kit.zip")
+
+
+def test_command_line(inputs, tmp_path, capsys):
+    out = tmp_path / "kit.zip"
+    argv = [
+        "--files", str(inputs["files"]),
+        "--pdf", str(inputs["pdf"]),
+        "--readme", str(inputs["readme"]),
+        "--licenses", str(inputs["licenses"]),
+        "--out", str(out),
+    ]  # fmt: skip
+    assert release_zip.main(argv) == 0
+    assert out.is_file()
+    assert str(out) in capsys.readouterr().out
+
+
+def test_command_line_error(inputs, tmp_path, capsys):
+    argv = ["--files", str(tmp_path / "missing.zip"), "--pdf", str(inputs["pdf"]), "--out", str(tmp_path / "k.zip")]
+    assert release_zip.main(argv) == 1
+    assert "error:" in capsys.readouterr().err
