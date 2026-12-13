@@ -18,9 +18,10 @@ export EOC_LOGO_DIR=/path/to/logos   # the logo folder (maintainers only), see R
 - Third-party logos never go into this repository. A new logo goes into the logo folder with its
   source note, and gets an entry in [`build/logos.toml`](../../build/logos.toml) with its owner
   and source; then `build/bbox.sh` measures its drawn area.
-- Build output (`out/`) is not committed; the inputs of a release's assets (the final PDFs, the
-  PNG previews and the logo and icon files) go into `dist/` with its release pull request
-  (README.md, "Producing `dist/`").
+- Build output (`out/`) is not committed; the final PDFs go into `dist/` with the release pull
+  request (README.md, "Producing `dist/`"). The release workflow builds the brand-kit ZIP and the
+  PNG previews from the tagged commit (README.md, "Release inputs"); CI builds them on every pull
+  request (artifact `release-inputs`).
 - A change of the build scripts that should not change the designs keeps the SVG outputs byte for
   byte: build before and after the change and compare `out/*.svg`.
 
@@ -44,13 +45,14 @@ CI (environment variable `CI` set) it fails without it, and the CI and release w
 ## Releases
 
 The release workflow (`.github/workflows/release.yml`) publishes each release from a signed
-version tag, with the organisation's shared `check-release` and `publish-release` actions. It
-renders nothing: every asset comes from the tagged commit, so `dist/` must hold the reviewed
-files before the tag.
+version tag, with the organisation's shared `check-release` and `publish-release` actions. Every
+asset comes from the tagged commit: the PDFs of `dist/` as they are (they must be the reviewed
+files before the tag), and the brand-kit ZIP and the PNG previews, which the workflow builds with
+`build/release_inputs.sh` (README.md, "Release inputs").
 
 1. A **release pull request** into `dev` sets `version` and `date-released` in `CITATION.cff`
    (`license` stays a single SPDX id: Zenodo rejects lists), the version in `pyproject.toml`, the
-   entry in `CHANGELOG.md` (date and the placeholder `<squash-commit>`), the inputs in `dist/`
+   entry in `CHANGELOG.md` (date and the placeholder `<squash-commit>`), the PDFs in `dist/`
    (README.md, "Producing `dist/`") and the curated notes `docs/releases/<version>.md`, in the
    format of the
    [`publish-release` action](https://github.com/elixir-cloud-aai/.github/tree/main/actions/publish-release)
@@ -79,8 +81,9 @@ files before the tag.
 5. The tag starts the release workflow. `prepare` checks the tag (annotated, signature verified
    by GitHub, on `main`, CI passed for the commit on `dev`), the versions in `CITATION.cff` and
    `pyproject.toml`, the curated notes, the `release` environment (see below), the citation
-   metadata as Zenodo needs it and the inputs in `dist/`, and packages the brand-kit ZIP
-   (`build/release_zip.py`). `publish` waits for
+   metadata as Zenodo needs it and the PDFs in `dist/`, then builds the brand-kit ZIP and the
+   previews (`build/release_inputs.sh`, pinned Inkscape AppImage) and checks them. `publish`
+   checks that the files it downloads are those `prepare` built (by checksum), waits for
    **approval in the `release` environment** (Actions run, "Review deployments"), then creates the
    release with the curated notes, GitHub's generated notes and the assets: the four PDFs, the
    brand-kit ZIP and the five PNG previews. Before that, it attests each asset's build provenance

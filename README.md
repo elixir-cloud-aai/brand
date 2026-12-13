@@ -278,7 +278,8 @@ The released PDF (`dist/elixir-on-cloud-deck.pdf`) is made from a copy of the te
 Each release holds the final PDFs in [`dist/`](dist/) and attaches them, with the brand-kit ZIP
 (logos and icons as SVG and PNG, logomarks also as ICO) and PNG previews, to its
 [GitHub release][releases]. The release workflow publishes it from a signed version tag, after a
-maintainer's approval, with the files of the tagged commit only, and attests each attached file's
+maintainer's approval, with the PDFs of the tagged commit and the brand-kit ZIP and previews it
+builds from that commit, and attests each attached file's
 build provenance; the steps are in [`docs/contributing/index.md`](docs/contributing/index.md),
 "Releases". To check that a downloaded file comes from this repository's release workflow:
 
@@ -324,8 +325,8 @@ This repository follows the [REUSE](https://reuse.software/) specification
 ([`REUSE.toml`](REUSE.toml), texts in [`LICENSES/`](LICENSES/)):
 
 - designs and texts (icons, wording, brand guide, release notes): [CC BY 4.0][badge-url-license-cc]
-- the final PDFs in `dist/` and the release assets made from them (PNG previews, the PDF in the
-  brand-kit ZIP): `CC-BY-4.0 AND LicenseRef-ELIXIR-Trademark AND
+- the final PDFs in `dist/` and the release assets made from them (the PNG previews, the PDF in
+  the brand-kit ZIP): `CC-BY-4.0 AND LicenseRef-ELIXIR-Trademark AND
   LicenseRef-ThirdPartyLogos`: the designs are CC BY 4.0; the ELIXIR On-Cloud logos and the logos
   of partners, tools, funders and ELIXIR that they show stay their owners' property and are not
   licensed under CC BY ([`LICENSES/LicenseRef-ThirdPartyLogos.txt`](LICENSES/LicenseRef-ThirdPartyLogos.txt))
@@ -333,8 +334,8 @@ This repository follows the [REUSE](https://reuse.software/) specification
   pack; all rights reserved
   ([`LICENSES/LicenseRef-ELIXIR-Trademark.txt`](LICENSES/LicenseRef-ELIXIR-Trademark.txt)). They
   may be used unchanged to refer to ELIXIR On-Cloud; other uses need ELIXIR's permission
-- the logo and icon files of the brand-kit ZIP (`dist/brand-kit-files.zip`): the icons CC BY 4.0,
-  the logos as the logos above (`CC-BY-4.0 AND LicenseRef-ELIXIR-Trademark`)
+- the logo and icon files of the brand-kit ZIP, rendered from `logos/` and `icons/`: the icons
+  CC BY 4.0, the logos as the logos above (`CC-BY-4.0 AND LicenseRef-ELIXIR-Trademark`)
 - build scripts and configuration: [Apache-2.0][badge-url-license-apache]
 - the Lucide icons "cloud" and "history" ([Lucide](https://lucide.dev/) 0.460.0), whose path data
   [`build/deck_assets.py`](build/deck_assets.py) carries for the deck's work-package graphic:

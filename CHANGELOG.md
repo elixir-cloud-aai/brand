@@ -16,10 +16,10 @@ details.
   (README.md, "Slide template").
 - Release workflow (#8): releases are published from a signed tag with the
   organisation's shared release actions, after approval in the `release`
-  environment; every asset comes from the tagged commit (`dist/`, with the PNG
-  previews and the logo and icon files of the brand-kit ZIP, which
-  `build/release_zip.py` packages); each attached file gets an attestation of
-  its build provenance.
+  environment; every asset comes from the tagged commit: the PDFs of `dist/`,
+  and the brand-kit ZIP and the PNG previews, which the workflow builds
+  (`build/release_inputs.sh`; CI builds them on every change); each attached
+  file gets an attestation of its build provenance.
 - `CITATION.cff` names one licence (CC-BY-4.0), as Zenodo needs it (#9);
   release 1.0.0 got no DOI, as Zenodo rejected the list of three licences.
 

@@ -15,11 +15,14 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).parent))
+sys.path.insert(0, str(ROOT / "build"))
 
-from test_dist import PDFS, PREVIEWS  # noqa: E402
+from previews import PREVIEWS  # noqa: E402
+from test_dist import PDFS  # noqa: E402
 
 WORKFLOW = ROOT / ".github" / "workflows" / "release.yml"
-ZIP = "brand-kit-zip/elixir-on-cloud-brand-kit.zip"
+# Where publish puts the inputs that prepare built (build/release_inputs.sh)
+BUILT = "release-inputs"
 DECK = ROOT / "dist" / "elixir-on-cloud-deck.pdf"
 VERSION = re.compile(r"\d+\.\d+\.\d+")
 
@@ -38,8 +41,9 @@ def lines(text: str) -> list[str]:
 
 
 def test_assets_attested_and_expected():
-    """The release's assets, the attested files and the inputs that test_dist.py checks agree."""
-    expected = sorted([*(f"dist/{p}" for p in PDFS), *(f"dist/previews/{p}" for p in PREVIEWS), ZIP])
+    """The release's assets, the attested files, the PDFs of dist/ and the built inputs agree."""
+    built = [f"{BUILT}/elixir-on-cloud-brand-kit.zip", *(f"{BUILT}/previews/{p.name}" for p in PREVIEWS)]
+    expected = sorted([*(f"dist/{p}" for p in PDFS), *built])
     assets = lines(publish_step("Create release")["with"]["assets"])
     attested = lines(publish_step("Attest release assets")["with"]["subject-path"])
     assert sorted(assets) == expected

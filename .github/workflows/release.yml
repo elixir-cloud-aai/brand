@@ -4,18 +4,21 @@
 # the version in `CITATION.cff` and `pyproject.toml` and the curated notes
 # `docs/releases/<version>.md` with the shared actions of
 # elixir-cloud-aai/.github, then runs the tests of the citation metadata
-# (Zenodo archives the release with them) and of `dist/`, and packages the
-# brand-kit ZIP from the committed files (`build/release_zip.py`, recording
-# its SHA-256). `publish` creates the GitHub release with the curated notes,
-# GitHub's generated notes and the assets, whose build provenance it attests
-# first, after approval in the `release` environment, which `prepare` checks
-# exists with its protection. See "Releases" in `docs/contributing/index.md`.
+# (Zenodo archives the release with them), of `dist/` and of the release
+# metadata, builds the release inputs (`build/release_inputs.sh`), checks
+# them and records the SHA-256 of their checksum file. `publish` creates the
+# GitHub release with the curated notes, GitHub's generated notes and the
+# assets, whose build provenance it attests first, after approval in the
+# `release` environment, which `prepare` checks exists with its protection.
+# See "Releases" in `docs/contributing/index.md`.
 #
-# Every asset comes from the tagged commit: the PDFs of `dist/`, the PNG
-# previews of `dist/previews/` and the brand-kit ZIP, which only packages
-# `dist/brand-kit-files.zip` (the logo and icon files), the brand-kit PDF,
-# `README.md` and `LICENSES/`. Nothing is rendered here: the designs need
-# third-party logos, which are not in this repository.
+# Every asset comes from the tagged commit: the PDFs of `dist/` as they are,
+# and the brand-kit ZIP and the PNG previews, which `prepare` builds: the
+# logo and icon files rendered from our own SVG masters (pinned Inkscape
+# AppImage, `build/release-tools.env`; ImageMagick from apt), packaged with
+# the brand-kit PDF, `README.md` and `LICENSES/`, and the previews rendered
+# from the PDFs (Poppler). No third-party logo is read (the designs need
+# them, so the PDFs themselves are committed).
 #
 # Releases are immutable (a repository setting) and release tags too (tag
 # rulesets): a failed release needs a new patch version. Re-run only the
@@ -40,7 +43,7 @@ jobs:
   prepare:
     name: Prepare release
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     permissions:
       contents: read
       # Read the CI runs of the release commit
@@ -48,7 +51,7 @@ jobs:
     outputs:
       version: ${{ steps.release.outputs.version }}
       sha: ${{ steps.release.outputs.sha }}
-      zip_sha256: ${{ steps.zip.outputs.sha256 }}
+      inputs_sha256: ${{ steps.inputs.outputs.sha256 }}
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -116,37 +119,54 @@ jobs:
           version-file: uv.lock
       - name: Install dependencies
         run: uv sync --locked --python "$(which python)"
-      # Poppler (pdfinfo, pdftotext) for the deck PDF test, which fails
-      # without it when CI is set
-      - name: Install Poppler
+      # ImageMagick (ICOs) and Poppler (previews; pdfinfo and pdftotext for
+      # the deck PDF test, which fails without them when CI is set)
+      - name: Install ImageMagick and Poppler
         run: |
           sudo apt-get update
-          sudo apt-get install --yes --no-install-recommends poppler-utils
+          sudo apt-get install --yes --no-install-recommends imagemagick poppler-utils
       # CITATION.cff as Zenodo accepts it (a single licence string, among
-      # others; release 1.0.0 got no DOI for a list), every input of the
-      # release assets in `dist/`, the versions, the asset lists of this
-      # workflow and the deck PDF
-      - name: Check citation metadata and release inputs
+      # others; release 1.0.0 got no DOI for a list), the PDFs of `dist/`,
+      # the versions, the asset lists of this workflow and the deck PDF
+      - name: Check citation metadata and release metadata
         run: .venv/bin/python -m pytest tests/test_citation.py tests/test_dist.py tests/test_release.py
-      - name: Package brand-kit ZIP
-        id: zip
-        env:
-          OUT: ${{ runner.temp }}/brand-kit-zip/elixir-on-cloud-brand-kit.zip
+      # The pinned AppImage (build/release-tools.env), checked by SHA-256
+      - name: Install Inkscape
         run: |
-          .venv/bin/python -I build/release_zip.py \
-              --files dist/brand-kit-files.zip \
-              --pdf dist/elixir-on-cloud-brand-kit.pdf \
-              --out "${OUT}"
-          unzip -tq "${OUT}"
-          # For `publish` to check the downloaded ZIP against
-          echo "sha256=$(sha256sum "${OUT}" | cut -d ' ' -f 1)" >> "${GITHUB_OUTPUT}"
-      - name: Upload brand-kit ZIP
+          inkscape="$(build/install_inkscape.sh "${RUNNER_TEMP}/inkscape")"
+          echo "INKSCAPE=${inkscape}" >> "${GITHUB_ENV}"
+      - name: Build release inputs
+        env:
+          PYTHON: .venv/bin/python
+        run: build/release_inputs.sh "${RUNNER_TEMP}/release-inputs"
+      - name: Check release inputs
+        id: inputs
+        env:
+          EOC_RELEASE_INPUTS: ${{ runner.temp }}/release-inputs
+        run: |
+          .venv/bin/python -m pytest -rs tests/test_release_inputs.py
+          # The artifact holds exactly the assets and their checksum file; the
+          # logs go into an artifact of their own
+          mkdir -p "${RUNNER_TEMP}/release-inputs-logs"
+          mv "${EOC_RELEASE_INPUTS}/versions.txt" "${EOC_RELEASE_INPUTS}/inkscape.log" \
+              "${RUNNER_TEMP}/release-inputs-logs/"
+          # For `publish` to check the downloaded files against
+          echo "sha256=$(sha256sum "${EOC_RELEASE_INPUTS}/SHA256SUMS" | cut -d ' ' -f 1)" >> "${GITHUB_OUTPUT}"
+      - name: Upload release inputs
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: brand-kit-zip
-          path: ${{ runner.temp }}/brand-kit-zip/
+          name: release-inputs
+          path: ${{ runner.temp }}/release-inputs/
           if-no-files-found: error
-          # Re-runs of all jobs replace the ZIP of the earlier attempt
+          # Re-runs of all jobs replace the files of the earlier attempt
+          overwrite: true
+      - name: Upload build logs
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-inputs-logs
+          path: ${{ runner.temp }}/release-inputs-logs/
+          if-no-files-found: warn
           overwrite: true
 
   publish:
@@ -176,32 +196,34 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ needs.prepare.outputs.sha }}
-      - name: Download brand-kit ZIP
+      - name: Download release inputs
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: brand-kit-zip
+          name: release-inputs
           # In the workspace: publish-release takes asset paths relative to
           # it (not tracked, so the checkout stays clean)
-          path: brand-kit-zip/
+          path: release-inputs/
       # Any job of the run can overwrite artifacts with the run's token, so
-      # the artifact must be exactly the ZIP that `prepare` packaged: a single
-      # file with its name and checksum (hidden files count too)
-      - name: Check brand-kit ZIP
+      # the artifact must be exactly the files that `prepare` built: the
+      # checksum file has the recorded SHA-256, every file it lists has its
+      # checksum, and there is no other file (hidden files count too)
+      - name: Check release inputs
         env:
-          DIR: brand-kit-zip
-          SHA256: ${{ needs.prepare.outputs.zip_sha256 }}
+          DIR: release-inputs
+          SHA256: ${{ needs.prepare.outputs.inputs_sha256 }}
         run: |
           if [[ ! "${SHA256}" =~ ^[0-9a-f]{64}$ ]]; then
-              echo "::error::Invalid ZIP checksum '${SHA256}'"
+              echo "::error::Invalid checksum '${SHA256}'"
               exit 1
           fi
-          shopt -s nullglob dotglob
-          files=("${DIR}"/*)
-          if [[ "${#files[@]}" -ne 1 || "${files[0]}" != "${DIR}/elixir-on-cloud-brand-kit.zip" ]]; then
-              echo "::error::Expected one brand-kit ZIP, found: ${files[*]}"
+          echo "${SHA256}  ${DIR}/SHA256SUMS" | sha256sum --check --strict
+          (cd "${DIR}" && sha256sum --check --strict SHA256SUMS)
+          listed="$( (cut -d ' ' -f 3- "${DIR}/SHA256SUMS"; echo SHA256SUMS) | sort)"
+          found="$(cd "${DIR}" && find . -type f -printf '%P\n' | sort)"
+          if [[ "${listed}" != "${found}" ]]; then
+              echo "::error::Unexpected files in the release inputs: ${found//$'\n'/ }"
               exit 1
           fi
-          echo "${SHA256}  ${files[0]}" | sha256sum --check --strict
       # Build provenance of every asset, signed and stored by GitHub, before
       # the release is created: `gh attestation verify <file> --repo
       # elixir-cloud-aai/brand` (see "Releases" in docs/contributing/index.md).
@@ -214,12 +236,12 @@ jobs:
             dist/elixir-on-cloud-flyer-a5.pdf
             dist/elixir-on-cloud-poster-a0.pdf
             dist/elixir-on-cloud-deck.pdf
-            brand-kit-zip/elixir-on-cloud-brand-kit.zip
-            dist/previews/brand-kit-p1.png
-            dist/previews/brand-kit-p2.png
-            dist/previews/flyer-front.png
-            dist/previews/flyer-back.png
-            dist/previews/poster-a0.png
+            release-inputs/elixir-on-cloud-brand-kit.zip
+            release-inputs/previews/brand-kit-p1.png
+            release-inputs/previews/brand-kit-p2.png
+            release-inputs/previews/flyer-front.png
+            release-inputs/previews/flyer-back.png
+            release-inputs/previews/poster-a0.png
       # Created as a draft with all assets, published last (immutable
       # releases take no assets afterwards)
       - name: Create release
@@ -227,15 +249,15 @@ jobs:
         with:
           notes: docs/releases/${{ needs.prepare.outputs.version }}.md
           commit: ${{ needs.prepare.outputs.sha }}
-          # Keep in sync with `tests/test_dist.py`
+          # Keep in sync with `tests/test_dist.py` and `build/previews.py`
           assets: |
             dist/elixir-on-cloud-brand-kit.pdf
             dist/elixir-on-cloud-flyer-a5.pdf
             dist/elixir-on-cloud-poster-a0.pdf
             dist/elixir-on-cloud-deck.pdf
-            brand-kit-zip/elixir-on-cloud-brand-kit.zip
-            dist/previews/brand-kit-p1.png
-            dist/previews/brand-kit-p2.png
-            dist/previews/flyer-front.png
-            dist/previews/flyer-back.png
-            dist/previews/poster-a0.png
+            release-inputs/elixir-on-cloud-brand-kit.zip
+            release-inputs/previews/brand-kit-p1.png
+            release-inputs/previews/brand-kit-p2.png
+            release-inputs/previews/flyer-front.png
+            release-inputs/previews/flyer-back.png
+            release-inputs/previews/poster-a0.png
