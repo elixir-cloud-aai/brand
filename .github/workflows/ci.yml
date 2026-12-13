@@ -2,7 +2,7 @@
 # request title, lint (the pre-commit hooks: ruff, REUSE, markdownlint,
 # actionlint, gitleaks and the file checks; the citation metadata), a smoke
 # test of the build scripts that needs no third-party logos (they are not in
-# this repository), and the unit tests. The gate `passed` ("CI passed") is
+# this repository), the unit tests, and a build of the release inputs. The gate `passed` ("CI passed") is
 # the only required check. No `paths:` filters, so that the gate always
 # reports; skip jobs with `if:` instead (and allow the skip in the gate). Runs also when a pull request is
 # edited, so that the title check follows the title. Fork-safe: no job needs
@@ -136,7 +136,7 @@ jobs:
           .venv/bin/python -I -c '
           import sys
           sys.path.insert(0, "build")
-          import logopaths, kit, geo, brandkit, flyer, poster, deck, deck_assets, deck_round3, exports, release_zip
+          import logopaths, kit, geo, brandkit, flyer, poster, deck, deck_assets, deck_round3, exports, release_zip, previews, compare_release_inputs
           print("imports ok")
           '
       # Required fields, relative paths only, our own logos resolve
@@ -174,12 +174,63 @@ jobs:
       - name: Run unit tests
         run: .venv/bin/python -m pytest
 
+  # The release inputs that the release workflow builds from the tagged
+  # commit (build/release_inputs.sh: the brand-kit ZIP with the logo and icon
+  # files rendered from our own SVG masters, and the PNG previews of the PDFs
+  # in dist/), built here on every pull request and push, so that a broken
+  # build shows before a tag. Pinned Inkscape AppImage
+  # (build/release-tools.env); ImageMagick and Poppler from apt, their
+  # versions logged (versions.txt in the artifact)
+  release-inputs:
+    name: Release inputs
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Set up uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version-file: uv.lock
+      - name: Install dependencies
+        run: uv sync --locked --python "$(which python)"
+      - name: Install ImageMagick and Poppler
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends imagemagick poppler-utils
+      - name: Install Inkscape
+        run: |
+          inkscape="$(build/install_inkscape.sh "${RUNNER_TEMP}/inkscape")"
+          echo "INKSCAPE=${inkscape}" >> "${GITHUB_ENV}"
+      - name: Build release inputs
+        env:
+          PYTHON: .venv/bin/python
+        run: build/release_inputs.sh "${RUNNER_TEMP}/release-inputs"
+      - name: Check release inputs
+        env:
+          EOC_RELEASE_INPUTS: ${{ runner.temp }}/release-inputs
+        run: .venv/bin/python -m pytest -rs tests/test_release_inputs.py
+      - name: Upload release inputs
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-inputs
+          path: ${{ runner.temp }}/release-inputs/
+          if-no-files-found: error
+          overwrite: true
+
   passed:
     name: CI passed
     runs-on: ubuntu-latest
     timeout-minutes: 5
     if: always()
-    needs: [title, lint, smoke, test]
+    needs: [title, lint, smoke, test, release-inputs]
     permissions: {}
     steps:
       - name: Check results of all jobs
