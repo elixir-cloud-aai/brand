@@ -18,7 +18,8 @@ details.
   organisation's shared release actions, after approval in the `release`
   environment; every asset comes from the tagged commit (`dist/`, with the PNG
   previews and the logo and icon files of the brand-kit ZIP, which
-  `build/release_zip.py` packages).
+  `build/release_zip.py` packages); each attached file gets an attestation of
+  its build provenance.
 - `CITATION.cff` names one licence (CC-BY-4.0), as Zenodo needs it; release
   1.0.0 got no DOI, as Zenodo rejected the list of three licences.
 

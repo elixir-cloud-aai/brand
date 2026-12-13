@@ -249,8 +249,15 @@ The released PDF (`dist/elixir-on-cloud-deck.pdf`) is made from a copy of the te
 Each release holds the final PDFs in [`dist/`](dist/) and attaches them, with the brand-kit ZIP
 (logos and icons as SVG and PNG, logomarks also as ICO) and PNG previews, to its
 [GitHub release][releases]. The release workflow publishes it from a signed version tag, after a
-maintainer's approval, with the files of the tagged commit only; the steps are in
-[`docs/contributing/index.md`](docs/contributing/index.md), "Releases".
+maintainer's approval, with the files of the tagged commit only, and attests each attached file's
+build provenance; the steps are in [`docs/contributing/index.md`](docs/contributing/index.md),
+"Releases". To check that a downloaded file comes from this repository's release workflow:
+
+```sh
+gh attestation verify elixir-on-cloud-deck.pdf --repo elixir-cloud-aai/brand \
+  --signer-workflow elixir-cloud-aai/brand/.github/workflows/release.yml
+```
+
 From release 1.1.0, the slide deck PDF is the reviewed deck
 ([#3](https://github.com/elixir-cloud-aai/brand/issues/3)); in release 1.0.0 it was a pre-review
 version.

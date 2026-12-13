@@ -75,7 +75,17 @@ files before the tag.
    `dist/`, and packages the brand-kit ZIP (`build/release_zip.py`). `publish` waits for
    **approval in the `release` environment** (Actions run, "Review deployments"), then creates the
    release with the curated notes, GitHub's generated notes and the assets: the four PDFs, the
-   brand-kit ZIP and the five PNG previews.
+   brand-kit ZIP and the five PNG previews. Before that, it attests each asset's build provenance
+   (GitHub artifact attestations, signed with Sigstore).
+6. Check the attestations of the published files, for example:
+
+   ```sh
+   gh release download v<version> --repo elixir-cloud-aai/brand --dir v<version>
+   for f in v<version>/*; do
+     gh attestation verify "$f" --repo elixir-cloud-aai/brand \
+       --signer-workflow elixir-cloud-aai/brand/.github/workflows/release.yml
+   done
+   ```
 
 Releases and release tags are immutable: a release that fails after its tag needs a new patch
 version through the same steps (tags can't be moved). If a job fails before the release is

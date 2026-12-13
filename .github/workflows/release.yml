@@ -7,8 +7,8 @@
 # (Zenodo archives the release with them) and of `dist/`, and packages the
 # brand-kit ZIP from the committed files (`build/release_zip.py`, recording
 # its SHA-256). `publish` creates the GitHub release with the curated notes,
-# GitHub's generated notes and the assets, after approval in the `release`
-# environment. See "Releases" in `docs/contributing/index.md`.
+# GitHub's generated notes and the assets, whose build provenance it attests
+# first, after approval in the `release` environment. See "Releases" in `docs/contributing/index.md`.
 #
 # Every asset comes from the tagged commit: the PDFs of `dist/`, the PNG
 # previews of `dist/previews/` and the brand-kit ZIP, which only packages
@@ -129,6 +129,10 @@ jobs:
     permissions:
       # Create the release
       contents: write
+      # Sigstore signing certificate and GitHub artifact attestations of the
+      # assets (build provenance)
+      id-token: write
+      attestations: write
     steps:
       # The commit checked by `prepare`; release tags cannot be moved (tag
       # ruleset)
@@ -163,6 +167,24 @@ jobs:
               exit 1
           fi
           echo "${SHA256}  ${files[0]}" | sha256sum --check --strict
+      # Build provenance of every asset, signed and stored by GitHub, before
+      # the release is created: `gh attestation verify <file> --repo
+      # elixir-cloud-aai/brand` (see "Releases" in docs/contributing/index.md).
+      # Keep the list in sync with the assets below
+      - name: Attest release assets
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            dist/elixir-on-cloud-brand-kit.pdf
+            dist/elixir-on-cloud-flyer-a5.pdf
+            dist/elixir-on-cloud-poster-a0.pdf
+            dist/elixir-on-cloud-deck.pdf
+            brand-kit-zip/elixir-on-cloud-brand-kit.zip
+            dist/previews/brand-kit-p1.png
+            dist/previews/brand-kit-p2.png
+            dist/previews/flyer-front.png
+            dist/previews/flyer-back.png
+            dist/previews/poster-a0.png
       # Created as a draft with all assets, published last (immutable
       # releases take no assets afterwards)
       - name: Create release
