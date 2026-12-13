@@ -2,9 +2,9 @@
 # request title, lint (the pre-commit hooks: ruff, REUSE, markdownlint,
 # actionlint, gitleaks and the file checks; the citation metadata), a smoke
 # test of the build scripts that needs no third-party logos (they are not in
-# this repository). The gate `passed` ("CI passed") is the only required check. No
-# `paths:` filters, so that the gate always reports; skip jobs with `if:`
-# instead (and allow the skip in the gate). Runs also when a pull request is
+# this repository), and the unit tests. The gate `passed` ("CI passed") is
+# the only required check. No `paths:` filters, so that the gate always
+# reports; skip jobs with `if:` instead (and allow the skip in the gate). Runs also when a pull request is
 # edited, so that the title check follows the title. Fork-safe: no job needs
 # a secret
 
@@ -139,35 +139,41 @@ jobs:
           import logopaths, kit, geo, brandkit, flyer, poster, deck, deck_assets, exports
           print("imports ok")
           '
-      # Our own logos resolve; the third-party entries point into the logo
-      # folder (relative paths only)
-      - name: Check the logo manifest
-        run: |
-          .venv/bin/python -I - <<'EOF'
-          import sys
-          sys.path.insert(0, "build")
-          import logopaths
-          m = logopaths.manifest()
-          bad = 0
-          for table, entries in m.items():
-              for key, e in entries.items():
-                  if not {"path", "owner", "source"} <= e.keys() or e["path"].startswith(("/", "~")) or ".." in e["path"]:
-                      print(f"::error::build/logos.toml {table} {key!r}: needs a relative path, owner and source")
-                      bad += 1
-                  if e.get("own"):
-                      logopaths.resolve(table, key)
-          print(f"{sum(len(e) for e in m.values())} entries, {bad} invalid")
-          sys.exit(1 if bad else 0)
-          EOF
+      # Required fields, relative paths only, our own logos resolve
+      - name: Validate the logo manifest
+        run: .venv/bin/python -I build/logopaths.py validate
       - name: Check shell scripts parse
         run: for f in build/*.sh; do bash -n "${f}"; done
+
+  # Unit tests of the logo resolver (pytest, a dev dependency)
+  test:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Set up uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version-file: uv.lock
+      - name: Install dependencies
+        run: uv sync --locked --python "$(which python)"
+      - name: Run unit tests
+        run: .venv/bin/python -m pytest
 
   passed:
     name: CI passed
     runs-on: ubuntu-latest
     timeout-minutes: 5
     if: always()
-    needs: [title, lint, smoke]
+    needs: [title, lint, smoke, test]
     permissions: {}
     steps:
       - name: Check results of all jobs

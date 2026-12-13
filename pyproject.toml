@@ -6,7 +6,7 @@ version = "1.0.0"
 description = "ELIXIR On-Cloud brand kit, flyer, poster and slide deck: masters and build scripts"
 readme = "README.md"
 requires-python = ">=3.13"
-license = "Apache-2.0 AND CC-BY-4.0 AND OFL-1.1"
+license = "Apache-2.0 AND CC-BY-4.0 AND OFL-1.1 AND LicenseRef-ELIXIR-Trademark AND LicenseRef-ThirdPartyLogos"
 dependencies = [
     "fonttools>=4.69.1",
     "pillow>=13.0.0",
@@ -17,6 +17,7 @@ dependencies = [
 [dependency-groups]
 dev = [
     "pre-commit>=4.0",
+    "pytest>=9.0",
     "reuse>=5.0",
     "ruff>=0.14",
     # Version of uv for CI (`version-file: uv.lock` of setup-uv)
@@ -30,6 +31,10 @@ package = false
 line-length = 120
 target-version = "py313"
 extend-exclude = [".cache", "out"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-p", "no:cacheprovider"]
 
 [tool.ruff.lint]
 # pycodestyle errors and pyflakes, as the scripts were written; the stricter

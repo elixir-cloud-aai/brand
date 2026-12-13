@@ -14,6 +14,7 @@ Usage as a script::
 
     python build/logopaths.py list [svg|png|template]   # key<TAB>resolved path
     python build/logopaths.py check                     # all files present? (exit 1 if not)
+    python build/logopaths.py validate                  # manifest well-formed? (exit 1 if not)
     python build/logopaths.py owners                    # owners of the third-party files
 """
 
@@ -123,6 +124,32 @@ def template(key: str) -> Path:
     return resolve("template", key)
 
 
+def validate() -> list[str]:
+    """Check the manifest itself, without the third-party logo folder.
+
+    Every entry needs ``path``, ``owner`` and ``source``; ``path`` is relative (not absolute, no
+    ``~``, no ``..``); our own logos (``own = true``) exist in this repository.
+
+    Returns:
+        One message per problem; empty if the manifest is valid.
+    """
+    problems = []
+    for table, entries in manifest().items():
+        for key, e in entries.items():
+            where = f"{MANIFEST.name} {table} {key!r}"
+            missing = [field for field in ("path", "owner", "source") if not e.get(field)]
+            if missing:
+                problems.append(f"{where}: needs {', '.join(missing)}")
+                continue
+            rel = e["path"]
+            if rel.startswith(("/", "~")) or ".." in Path(rel).parts:
+                problems.append(f"{where}: path {rel!r} must be relative, without ~ or ..")
+                continue
+            if e.get("own") and not (OWN_LOGOS / rel).is_file():
+                problems.append(f"{where}: own file {OWN_LOGOS / rel} not found")
+    return problems
+
+
 def main(argv: list[str]) -> int:
     """Run the command line (see the module docstring).
 
@@ -149,6 +176,12 @@ def main(argv: list[str]) -> int:
                     print(f"missing\t{table}\t{key}\t{path}", file=sys.stderr)
         print(f"{sum(len(t) for t in manifest().values()) - missing} present, {missing} missing")
         return 1 if missing else 0
+    if cmd == "validate":
+        problems = validate()
+        for problem in problems:
+            print(f"invalid\t{problem}")
+        print(f"{sum(len(t) for t in manifest().values())} entries, {len(problems)} invalid")
+        return 1 if problems else 0
     if cmd == "owners":
         owners: dict[str, list[str]] = {}
         for table in TABLES:
