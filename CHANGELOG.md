@@ -6,7 +6,7 @@ details.
 
 ## 1.0.0
 
-2026-12-13 · `<squash-commit>`
+2026-12-13 · `51ce8f3`
 
 - First release: brand guide, ELIXIR On-Cloud logos and icons, fonts and
   wording, the scripts that build the brand kit, flyer, poster and slide deck,
