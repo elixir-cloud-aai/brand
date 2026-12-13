@@ -138,8 +138,17 @@ def validate() -> list[str]:
         unknown = sorted(set(tomllib.load(fh)) - set(TABLES))
     problems += [f"{MANIFEST.name}: unknown table {name!r} (known: {', '.join(TABLES)})" for name in unknown]
     for table, entries in manifest().items():
+        if not isinstance(entries, dict):
+            problems.append(f"{MANIFEST.name}: table {table!r} must be a table of entries")
+            continue
         for key, e in entries.items():
             where = f"{MANIFEST.name} {table} {key!r}"
+            if not isinstance(e, dict):
+                problems.append(f"{where}: entry must be a table")
+                continue
+            if "env" in e and not isinstance(e["env"], str):
+                problems.append(f"{where}: env must be a string")
+                continue
             missing = [
                 field for field in ("path", "owner", "source") if not isinstance(e.get(field), str) or not e.get(field)
             ]

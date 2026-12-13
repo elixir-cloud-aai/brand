@@ -162,3 +162,20 @@ def test_validate_rejects_unknown_table(manifest, capsys):
     manifest('[svgs."typo.svg"]\npath = "typo.svg"\nowner = "X"\nsource = "Y"\n')
     assert logopaths.main(["validate"]) == 1
     assert "svgs" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    "text",
+    ['svg = "oops"\n', 'svg = ["a.svg"]\n', '[svg]\n"bad.svg" = "oops"\n'],
+    ids=["table-string", "table-list", "entry-string"],
+)
+def test_validate_rejects_non_mappings(manifest, capsys, text):
+    manifest(text)
+    assert logopaths.main(["validate"]) == 1
+    assert "svg" in capsys.readouterr().out
+
+
+def test_validate_rejects_non_string_env(manifest, capsys):
+    manifest('[svg."bad.svg"]\npath = "bad.svg"\nowner = "X"\nsource = "Y"\nenv = 5\n')
+    assert logopaths.main(["validate"]) == 1
+    assert "env" in capsys.readouterr().out
