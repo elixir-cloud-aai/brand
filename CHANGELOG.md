@@ -6,11 +6,11 @@ details.
 
 ## 1.0.0
 
-2026-12-13 · `0b21f0d`
+2026-12-13 · `<squash-commit>`
 
 - First release: brand guide, ELIXIR On-Cloud logos and icons, fonts and
   wording, the scripts that build the brand kit, flyer, poster and slide deck,
   and a manifest that names the third-party logos they use, which are kept
   outside this repository.
 - Final PDFs in `dist/`: brand kit, flyer, poster and slide deck. The slide
-  deck is the version before its review; a later release updates it.
+  deck is a pre-review version: the deck has not been reviewed yet (#3).

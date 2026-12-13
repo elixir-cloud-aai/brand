@@ -26,17 +26,18 @@ SPDX-FileCopyrightText = "ELIXIR"
 SPDX-License-Identifier = "LicenseRef-ELIXIR-Trademark"
 
 # The final PDFs (brand kit, flyer, poster, deck). The designs are CC BY 4.0;
-# the third-party logos and the ELIXIR On-Cloud logos embedded in them keep
-# their owners' rights (README.md, "Licences")
+# the ELIXIR On-Cloud logos and the third-party logos they show keep their
+# owners' rights (README.md, "Licences")
 [[annotations]]
 path = "dist/**"
 SPDX-FileCopyrightText = "2026 ELIXIR On-Cloud <cloud-service@elixir-europe.org>"
-SPDX-License-Identifier = "CC-BY-4.0"
+SPDX-License-Identifier = "CC-BY-4.0 AND LicenseRef-ELIXIR-Trademark AND LicenseRef-ThirdPartyLogos"
 
 # Build scripts, their data and the repository configuration
 [[annotations]]
 path = [
     "build/**",
+    "tests/**",
     ".github/**",
     "pyproject.toml",
     "uv.lock",

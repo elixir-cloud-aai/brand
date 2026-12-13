@@ -33,12 +33,14 @@ On-Cloud; other uses need ELIXIR's permission (see [Licences](#licences)).
 | [`wording.md`](wording.md) | Every word of the flyer, poster and deck: the single source |
 | [`build/`](build/) | Build scripts (Python, shell) and the logo manifest [`build/logos.toml`](build/logos.toml) |
 | [`data/`](data/) | Country outlines for the map ([Natural Earth](https://www.naturalearthdata.com/), public domain) |
+| [`tests/`](tests/) | Unit tests (pytest) |
 | [`docs/releases/`](docs/releases/) | Curated release notes |
 
 ## Brand guide
 
-Paths in this guide that start with `logos/svg/`, `logos/png/`, `logos/ico/` or `icons/png/`
-refer to the brand-kit ZIP of a release (`elixir-on-cloud-brand-kit.zip`).
+Some paths in this guide are only in the brand-kit ZIP of a release
+(`elixir-on-cloud-brand-kit.zip`) and are marked "in the release ZIP"; in this repository, the
+logos are `logos/*.svg` and the icons `icons/<colour>/*.svg`.
 
 ### Principles
 
@@ -78,8 +80,23 @@ Open Sans for print and slides (ELIXIR rule). Further sets, all open licence and
 | Noto Sans Mono | code, commands, endpoints, identifiers in technical material |
 | Patrick Hand | handwriting: persona speech bubbles (flyer, poster); rarely, hand notes on a diagram or slide |
 
-Font files for the builds: `fonts/` (Merriweather, Patrick Hand); Lato and Noto Sans Mono from the
-system. The build draws these four as outlines (`path_text` in `build/kit.py`).
+Font files in `fonts/` and what the builds use them for:
+
+| File | Family | Role |
+|---|---|---|
+| `OpenSans-Light.ttf`, `-Regular`, `-SemiBold`, `-Bold`, `-ExtraBold`, `-Italic` | Open Sans | text measurement (`build/kit.py`); installed for Inkscape, which renders Open Sans as live text |
+| `Merriweather-VF.ttf` | Merriweather | secondary set (brand kit specimen) |
+| `PatrickHand-Regular.ttf` | Patrick Hand | persona speech bubbles (flyer, poster, deck) |
+| `Caveat-VF.ttf` | Caveat | handwriting alternative for the bubbles (`QUOTE_STYLES` in `build/flyer.py`); not in the current designs |
+| `GochiHand-Regular.ttf` | Gochi Hand | handwriting alternative, as Caveat; not in the current designs |
+| `OFL-*.txt` | | licence of each family (SIL OFL 1.1) |
+
+Lato and Noto Sans Mono come from the system, at the paths `build/kit.py` hard-codes:
+`/usr/share/fonts/truetype/lato/Lato-<weight>.ttf` and
+`/usr/share/fonts/truetype/noto/NotoSansMono-<weight>.ttf` (Debian and Ubuntu packages
+`fonts-lato` and `fonts-noto-mono`). The builds draw every family except Open Sans as outlines
+(`path_text` in `build/kit.py`): Lato, Merriweather, Noto Sans Mono, Patrick Hand, Caveat and
+Gochi Hand.
 
 | Use | Weight | Flyer (A5) | Poster (A0) | Slides |
 |---|---|---|---|---|
@@ -113,21 +130,25 @@ Writing: UK spelling, sentence case, no Oxford comma, no ampersands, en dashes, 
   flyer, poster and deck caption NVIDIA + "FLARE" and Life Science RI + "LS Login".
 - **Node logos** (ELIXIR Finland etc.) never next to the main ELIXIR logo (brand guidelines).
 - **Funding line** always next to the ELIXIR logo, verbatim (wording sheet).
-- **Files:** `logos/svg/`, `logos/png/<height>/` (32-2048 px), `logos/ico/` (logomark), each as
-  `<variant>-trimmed` and `<variant>-clearspace`. Built and packaged (`out/elixir-on-cloud-brand-kit.zip`: PDF, this guide, logos, icons) by `build/exports.sh`; run it after `brand-kit.pdf` is rebuilt.
+- **Files:** in this repository, `logos/*.svg` (SVG masters). In the release ZIP: `logos/svg/`,
+  `logos/png/<height>/` (32-2048 px) and `logos/ico/` (logomark), each as `<variant>-trimmed` and
+  `<variant>-clearspace`. `build/exports.sh` builds and packages them
+  (`out/elixir-on-cloud-brand-kit.zip`: PDF, this guide, logos, icons); run it after
+  `out/brand-kit.pdf` is rebuilt.
 
 ### Icons
 
-`icons/svg/<colour>/<name>.svg` and `icons/png/<colour>/<height>/<name>.png` (32-1024 px) in all
-eight palette colours. 24-unit grid, 1.8 stroke, round caps and joins (echoing the logo's round
-terminals), one colour per icon. Grey by default; a category colour only where it carries meaning.
+In this repository `icons/<colour>/<name>.svg`; in the release ZIP `icons/svg/<colour>/<name>.svg`
+and `icons/png/<colour>/<height>/<name>.png` (32-1024 px); all eight palette colours. 24-unit
+grid, 1.8 stroke, round caps and joins (echoing the logo's round terminals),
+one colour per icon. Grey by default; a category colour only where it carries meaning.
 
 | Group | Icons |
 |---|---|
 | Commitments | open, standards, cloudnative, vendor |
 | Toolkit | tasks, workflows, find, data, discover, access |
 | Trust | identity, permission, chain |
-| Personas | operators, integrators, researchers |
+| Personas | operators, developers (used for the Integrators persona), researchers |
 | Tags | agent, docs, node |
 
 ### Network pattern
@@ -151,38 +172,57 @@ Requirements: Python 3.13 and [uv](https://docs.astral.sh/uv/); Inkscape 1.4, Im
 `pdfunite` (Poppler) and `zip` for the PDFs, PNGs, ICOs and the ZIP; LibreOffice for deck
 previews; the fonts of [`fonts/`](fonts/) installed for Inkscape (it renders live Open Sans text).
 
-**Third-party logos are not in this repository.** The builds read them from a logo folder, named
+**Third-party logo files are not in this repository; the PDFs in [`dist/`](dist/) show them as
+used in the artwork.** The maintainers keep the third-party logo collection separately (it is
+not public), so the full build is for maintainers only; without it, the scripts import and the
+checks run, but the designs can't be built. The builds read the logos from a logo folder, named
 by the environment variable `EOC_LOGO_DIR` (default `~/Work/shared/logos`), through the manifest
-[`build/logos.toml`](build/logos.toml), which maps each logo the scripts use to a path in that
-folder and names its owner and source. The deck also needs ELIXIR's slide template and standard
-slides (`EOC_DECK_TEMPLATE`, `EOC_ELIXIR_STD_SLIDES`, or their paths in the manifest).
-`python build/logopaths.py check` lists what is missing.
+[`build/logos.toml`](build/logos.toml): it maps each logo the scripts use to a file in that
+folder (its `path`, which gives the folder's layout) and names its owner and source. The deck
+also needs ELIXIR's two slide templates in that folder, under `elixir/templates/` (paths in the
+manifest; `EOC_DECK_TEMPLATE` and `EOC_ELIXIR_STD_SLIDES` override them).
+`uv run python build/logopaths.py check` lists what is missing.
 
 ```sh
 uv sync
-export EOC_LOGO_DIR=~/Work/shared/logos
-.venv/bin/python build/logopaths.py check
+export EOC_LOGO_DIR=/path/to/logos
+uv run python build/logopaths.py check
 # Brand kit (2 A3 pages), then logo and icon exports and the ZIP
-.venv/bin/python build/brandkit.py && build/render.sh brand-kit-p1 && build/render.sh brand-kit-p2 \
+uv run python build/brandkit.py && build/render.sh brand-kit-p1 && build/render.sh brand-kit-p2 \
   && pdfunite out/brand-kit-p1.pdf out/brand-kit-p2.pdf out/brand-kit.pdf && build/exports.sh
 # Flyer (A5, two-sided): out/flyer-a5.pdf
 build/flyer.sh
 # Poster (A0): out/poster-a0.svg, then PDF and a 50 dpi preview
-.venv/bin/python build/poster.py && build/render.sh poster-a0 50
+uv run python build/poster.py && build/render.sh poster-a0 50
 # Deck: graphics (SVG, then PNG at 300 dpi), then out/elixir-on-cloud-deck.pptx
-.venv/bin/python build/deck_assets.py && build/deck_assets.sh && .venv/bin/python build/deck.py
+uv run python build/deck_assets.py && build/deck_assets.sh && uv run python build/deck.py
 ```
 
 Inkscape installed as a snap needs absolute paths, which `render.sh` and `deck_assets.sh` pass.
 Logo bounds are cached in `build/bbox.tsv`; `build/bbox.sh` measures them again after a logo
 changes.
 
+### Producing `dist/`
+
+The final PDFs in [`dist/`](dist/) are the build outputs, renamed:
+
+| Build output | `dist/` |
+|---|---|
+| `out/brand-kit.pdf` | `elixir-on-cloud-brand-kit.pdf` |
+| `out/flyer-a5.pdf` | `elixir-on-cloud-flyer-a5.pdf` |
+| `out/poster-a0.pdf` | `elixir-on-cloud-poster-a0.pdf` |
+| PDF export of the Google Slides deck | `elixir-on-cloud-deck.pdf` |
+
+The deck is finished in Google Slides from `out/elixir-on-cloud-deck.pptx`; its PDF export goes
+into `dist/`. `build/deck_preview.sh` renders a LibreOffice preview of the PPTX, which is not the
+released deck.
+
 ## Releases
 
 Each release holds the final PDFs in [`dist/`](dist/) and attaches them, with the brand-kit ZIP
-(logos and icons as SVG, PNG and ICO) and PNG previews, to its [GitHub release][releases]. The slide
-deck PDF of release 1.0.0 (`dist/elixir-on-cloud-deck.pdf`) is the version before the deck's
-review; a later release updates it.
+(logos and icons as SVG, PNG and ICO) and PNG previews, to its [GitHub release][releases]. In
+release 1.0.0, the slide deck PDF (`dist/elixir-on-cloud-deck.pdf`) is a pre-review version: the
+deck has not been reviewed yet ([#3](https://github.com/elixir-cloud-aai/brand/issues/3)).
 
 ## Third-party logos
 
@@ -216,18 +256,19 @@ those designs. Owners (details and sources in [`build/logos.toml`](build/logos.t
 This repository follows the [REUSE](https://reuse.software/) specification
 ([`REUSE.toml`](REUSE.toml), texts in [`LICENSES/`](LICENSES/)):
 
-- designs and texts (icons, wording, brand guide, release notes, the final PDFs in `dist/`):
-  [CC BY 4.0][badge-url-license-cc]
+- designs and texts (icons, wording, brand guide, release notes): [CC BY 4.0][badge-url-license-cc]
+- the final PDFs in `dist/`: `CC-BY-4.0 AND LicenseRef-ELIXIR-Trademark AND
+  LicenseRef-ThirdPartyLogos`: the designs are CC BY 4.0; the ELIXIR On-Cloud logos and the logos
+  of partners, tools, funders and ELIXIR that they show stay their owners' property and are not
+  licensed under CC BY ([`LICENSES/LicenseRef-ThirdPartyLogos.txt`](LICENSES/LicenseRef-ThirdPartyLogos.txt))
 - the ELIXIR On-Cloud logos (`logos/`): trademarks of ELIXIR, based on ELIXIR's official logo
-  pack; all rights reserved ([`LICENSES/LicenseRef-ELIXIR-Trademark.txt`](LICENSES/LicenseRef-ELIXIR-Trademark.txt)).
-  They may be used unchanged to refer to ELIXIR On-Cloud; other uses need ELIXIR's permission
+  pack; all rights reserved
+  ([`LICENSES/LicenseRef-ELIXIR-Trademark.txt`](LICENSES/LicenseRef-ELIXIR-Trademark.txt)). They
+  may be used unchanged to refer to ELIXIR On-Cloud; other uses need ELIXIR's permission
 - build scripts and configuration: [Apache-2.0][badge-url-license-apache]
 - fonts: [SIL Open Font License 1.1](LICENSES/OFL-1.1.txt), with each font's own licence file in
   [`fonts/`](fonts/)
 - map data: Natural Earth, public domain
-
-The ELIXIR On-Cloud logos and the third-party logos that the PDFs in `dist/` contain keep their
-owners' rights; CC BY 4.0 covers the designs, not these logos.
 
 ## Citation
 

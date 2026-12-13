@@ -8,7 +8,7 @@ applies; this page adds what is specific to this repository.
 ```sh
 uv sync
 uv run pre-commit install
-export EOC_LOGO_DIR=~/Work/shared/logos   # the logo folder, see README.md, "Building"
+export EOC_LOGO_DIR=/path/to/logos   # the logo folder (maintainers only), see README.md, "Building"
 ```
 
 ## Rules
@@ -26,16 +26,31 @@ export EOC_LOGO_DIR=~/Work/shared/logos   # the logo folder, see README.md, "Bui
 ## Checks
 
 ```sh
-uv run pre-commit run --all-files   # ruff, REUSE, Markdown, workflows, secrets, file checks
-.venv/bin/python build/logopaths.py check
+uv run pre-commit run --all-files          # ruff, REUSE, Markdown, workflows, secrets, file checks
+uv run pytest                              # unit tests (tests/)
+uv run python build/logopaths.py validate  # the logo manifest: fields, relative paths, own logos
+uv run python build/logopaths.py check     # all logo files present (needs the logo folder)
 ```
+
+CI runs all of them except `check`.
 
 ## Releases
 
 There is no release workflow: the release assets need the third-party logos, which are not in
-this repository, and the PDFs are the reviewed files. A release-prep pull request sets `version`
-and `date-released` in `CITATION.cff`, the version in `pyproject.toml`, the entry in
-`CHANGELOG.md`, the final PDFs in `dist/` and the curated notes `docs/releases/<version>.md`; a
-maintainer pushes a signed tag `v<version>` on the merged release commit and creates the GitHub
-release with the notes and the assets (the PDFs of `dist/`, the brand-kit
-ZIP and the PNG previews). Zenodo archives each published release.
+this repository, and the PDFs are the reviewed files.
+
+1. A release pull request sets `version` and `date-released` in `CITATION.cff`, the version in
+   `pyproject.toml`, the entry in `CHANGELOG.md` (date and the placeholder `<squash-commit>`), the
+   final PDFs in `dist/` (README.md, "Producing `dist/`") and the curated notes
+   `docs/releases/<version>.md`.
+2. After the squash merge, a release-prep pull request (feather lane) sets the CHANGELOG SHA to
+   the merge commit before tagging.
+3. A maintainer pushes a signed tag `v<version>` on the merged commit and creates the GitHub
+   release with the notes and the assets: the PDFs of `dist/`, the brand-kit ZIP and the PNG
+   previews.
+
+Zenodo archives each published release once its GitHub integration is switched on.
+
+The brand-kit ZIP carries a copy of `README.md` as its brand guide; links in it that point into
+this repository (for example `build/`, `fonts/`, `wording.md`) don't resolve inside the ZIP. This
+is accepted: the guide names the repository, where they do.
