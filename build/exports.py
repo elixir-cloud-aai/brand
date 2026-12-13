@@ -1,8 +1,8 @@
 """Brand-kit file exports: logos and icons as SVG, plus an Inkscape batch for PNGs.
 
 Writes the SVGs into out/brand-kit/logos/svg/ and out/brand-kit/icons/svg/<colour>/, and an
-Inkscape shell script (out/exports.inkscape) that renders every PNG. Run it with
-`inkscape --shell < out/exports.inkscape`, then `build/exports-ico.sh` for the ICOs.
+Inkscape shell script (out/exports.inkscape) that renders every PNG. `build/release_inputs.sh`
+runs it, then Inkscape and ImageMagick (ICOs), and packages the files.
 """
 
 from __future__ import annotations

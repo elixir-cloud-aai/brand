@@ -26,7 +26,7 @@ On-Cloud; other uses need ELIXIR's permission (see [Licences](#licences)).
 
 | Path | What |
 |---|---|
-| [`dist/`](dist/) | Final PDFs: brand kit, flyer (A5, front and back), poster (A0), slide deck; PNG previews (`previews/`); the logo and icon files of the brand-kit ZIP (`brand-kit-files.zip`) |
+| [`dist/`](dist/) | Final PDFs: brand kit, flyer (A5, front and back), poster (A0), slide deck |
 | [`logos/`](logos/) | ELIXIR On-Cloud logos (SVG masters): lockup, wordmark, logomark; day, night, mono |
 | [`icons/`](icons/) | Icon set (SVG), one folder per palette colour |
 | [`fonts/`](fonts/) | Fonts the builds measure and draw text with, with their licences (SIL OFL 1.1) |
@@ -132,9 +132,8 @@ Writing: UK spelling, sentence case, no Oxford comma, no ampersands, en dashes, 
 - **Funding line** always next to the ELIXIR logo, verbatim (wording sheet).
 - **Files:** in this repository, `logos/*.svg` (SVG masters). In the release ZIP: `logos/svg/`,
   `logos/png/<height>/` (32-2048 px) and `logos/ico/` (logomark), each as `<variant>-trimmed` and
-  `<variant>-clearspace`. `build/exports.sh` builds and packages them
-  (`out/elixir-on-cloud-brand-kit.zip`: PDF, this guide, logos, icons); run it after
-  `out/brand-kit.pdf` is rebuilt.
+  `<variant>-clearspace`. `build/release_inputs.sh` renders and packages them with the brand-kit
+  PDF of `dist/`, this guide and the licences (see "Release inputs").
 
 ### Icons
 
@@ -168,8 +167,8 @@ orange. Dark areas only, top-right, 30–60 % opacity, never behind body text.
 
 The builds write SVG masters into `out/` (git-ignored); Inkscape renders them to PDF and PNG.
 
-Requirements: Python 3.13 and [uv](https://docs.astral.sh/uv/); Inkscape 1.4, ImageMagick 7,
-`pdfunite` (Poppler) and `zip` for the PDFs, PNGs, ICOs and the ZIP; LibreOffice for deck
+Requirements: Python 3.13 and [uv](https://docs.astral.sh/uv/); Inkscape 1.4, ImageMagick and
+Poppler (`pdfunite`, `pdftocairo`) for the PDFs, PNGs, ICOs and previews; LibreOffice for deck
 previews; the fonts of [`fonts/`](fonts/) installed for Inkscape (it renders live Open Sans text).
 
 **Third-party logo files are not in this repository; the PDFs in [`dist/`](dist/) show them as
@@ -187,9 +186,9 @@ manifest; `EOC_DECK_TEMPLATE` and `EOC_ELIXIR_STD_SLIDES` override them).
 uv sync
 export EOC_LOGO_DIR=/path/to/logos
 uv run python build/logopaths.py check
-# Brand kit (2 A3 pages), then logo and icon exports and the ZIP
+# Brand kit (2 A3 pages): out/brand-kit.pdf
 uv run python build/brandkit.py && build/render.sh brand-kit-p1 && build/render.sh brand-kit-p2 \
-  && pdfunite out/brand-kit-p1.pdf out/brand-kit-p2.pdf out/brand-kit.pdf && build/exports.sh
+  && pdfunite out/brand-kit-p1.pdf out/brand-kit-p2.pdf out/brand-kit.pdf
 # Flyer (A5, two-sided): out/flyer-a5.pdf
 build/flyer.sh
 # Poster (A0): out/poster-a0.svg, then PDF and a 50 dpi preview
@@ -204,8 +203,8 @@ changes.
 
 ### Producing `dist/`
 
-[`dist/`](dist/) holds the reviewed files that a release attaches or packages; the release
-workflow renders nothing. They are the build outputs, renamed:
+[`dist/`](dist/) holds the four reviewed PDFs that a release attaches as they are. They are the
+build outputs, renamed:
 
 | Build output | `dist/` |
 |---|---|
@@ -213,15 +212,43 @@ workflow renders nothing. They are the build outputs, renamed:
 | `out/flyer-a5.pdf` | `elixir-on-cloud-flyer-a5.pdf` |
 | `out/poster-a0.pdf` | `elixir-on-cloud-poster-a0.pdf` |
 | PDF export of the Google Slides deck | `elixir-on-cloud-deck.pdf` |
-| `out/brand-kit-p1.png`, `out/brand-kit-p2.png` | `previews/brand-kit-p1.png`, `previews/brand-kit-p2.png` |
-| `out/flyer-front.png`, `out/flyer-back.png` | `previews/flyer-front.png`, `previews/flyer-back.png` |
-| `out/poster-a0.png` | `previews/poster-a0.png` |
-| `out/brand-kit-files.zip` (`build/exports.sh`) | `brand-kit-files.zip` |
 
-`brand-kit-files.zip` holds only the logo and icon files (SVG, PNG, ICO); replace it only when the
-logos or icons change. The release workflow packages the brand-kit ZIP from it, the brand-kit PDF,
-this guide and `LICENSES/` with `build/release_zip.py`, as `build/exports.sh` does locally
-(`out/elixir-on-cloud-brand-kit.zip`).
+Nothing else generated is committed: the release workflow builds the brand-kit ZIP and the
+previews from the tagged commit (below).
+
+### Release inputs
+
+`build/release_inputs.sh` builds the assets of a release besides the PDFs, from committed files
+only (no third-party logo; it fails if a build would need one):
+
+- the **brand-kit ZIP** (`elixir-on-cloud-brand-kit.zip`): the brand-kit PDF of `dist/`, this
+  guide, `LICENSES/` and every logo and icon file, rendered from our own SVG masters (SVG; PNG by
+  Inkscape; logomark ICOs by ImageMagick) and packaged by `build/release_zip.py`;
+- the five **PNG previews** of the brand kit, flyer and poster, rendered from the PDFs of `dist/`
+  by Poppler's `pdftocairo` (`build/previews.py`).
+
+```sh
+uv sync
+build/release_inputs.sh          # writes out/release-inputs/ (ZIP, previews/, SHA256SUMS)
+```
+
+It needs Inkscape 1.4 (`INKSCAPE`, default `inkscape`), ImageMagick and Poppler. CI and the release
+workflow use the Inkscape AppImage pinned in [`build/release-tools.env`](build/release-tools.env)
+(installed and checked by `build/install_inkscape.sh`), and ImageMagick and Poppler from the
+runner's packages; `versions.txt` in the output records the versions. Inkscape sees only the
+fonts of [`fonts/`](fonts/) and its default preferences. CI builds the inputs on every pull
+request and push (artifact `release-inputs`), so that a broken build shows before a tag.
+
+`build/compare_release_inputs.py` compares two builds, for example a fork's dry run of the
+release workflow against a local build: missing or extra files, byte equality of SVGs, ICOs and
+the other members, and pixel differences of PNGs (and of the images in ICOs whose bytes differ);
+it exits with 1 above its thresholds (see its help).
+
+```sh
+uv run python build/compare_release_inputs.py \
+  --zip <first>/elixir-on-cloud-brand-kit.zip <second>/elixir-on-cloud-brand-kit.zip \
+  --previews <first>/previews <second>/previews
+```
 
 The deck is finished in Google Slides (see "Slide template"); its PDF export goes into `dist/`.
 `build/deck.py` builds the first version of the deck (`out/elixir-on-cloud-deck.pptx`), and
