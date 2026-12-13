@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+message: >-
+  If you use these brand materials, please cite them using the metadata from
+  this file.
+title: ELIXIR On-Cloud brand
+abstract: >-
+  The brand of ELIXIR On-Cloud: a brand guide, logos, icons, fonts and
+  wording, and the scripts that build the brand kit, an A5 flyer, an A0 poster
+  and a slide deck from them. The releases carry the finished files: PDFs of
+  the brand kit, flyer, poster and deck, and a ZIP with every logo and icon as
+  SVG, PNG and ICO.
+type: software
+authors:
+  - given-names: Alexander
+    family-names: Kanitz
+    orcid: "https://orcid.org/0000-0002-3468-0652"
+    affiliation: >-
+      Biozentrum, University of Basel, Basel, Switzerland; SIB Swiss Institute
+      of Bioinformatics, Lausanne, Switzerland
+repository-code: "https://github.com/elixir-cloud-aai/brand"
+url: "https://elixir-on.cloud/"
+keywords:
+  - ELIXIR On-Cloud
+  - brand
+  - brand guide
+  - logo
+  - flyer
+  - poster
+  - slides
+license:
+  - CC-BY-4.0
+  - Apache-2.0
+  - OFL-1.1
+version: "1.0.0"
+date-released: "2026-12-13"

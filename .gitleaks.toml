@@ -1,0 +1,13 @@
+# gitleaks configuration: the default rules, plus paths that are never in
+# Git but that `gitleaks dir` (pre-commit hook `gitleaks-all`) would scan:
+# the uv and tool caches, the virtual environment and the build outputs
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Local caches, the virtual environment and build outputs (git-ignored)"
+paths = [
+  '''^\.cache/''',
+  '''^\.venv/''',
+  '''^out/''',
+]

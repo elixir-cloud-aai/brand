@@ -1,0 +1,378 @@
+# Logos and slide templates of the ELIXIR On-Cloud builds (read by build/logopaths.py).
+#
+# Keys are the logical names the build scripts use. `own = true`: our logo, in logos/ of this
+# repository. Otherwise the file is third-party and NOT in this repository: `path` is relative to
+# the logo folder EOC_LOGO_DIR (default ~/Work/shared/logos). `owner` and `source` say whose it is
+# and where it came from; the logo folder's `source` notes hold the full record. Third-party logos
+# keep their owners' rights and terms of use; they are not covered by this repository's licences.
+
+# --- SVG logos ---------------------------------------------------------------------------
+
+[svg."elixir/ELIXIR_logo_negative_orange.svg"]
+path = "elixir/hub/ELIXIR logo (vector files)/ELIXIR_logo_negative_orange.svg"
+owner = "ELIXIR"
+source = "ELIXIR Hub logos and visuals, elixir-europe.org/documents/elixir-logos-and-other-visuals"
+
+[svg."elixir/ELIXIR_logo_negative_white.svg"]
+path = "elixir/hub/ELIXIR logo (vector files)/ELIXIR_logo_negative_white.svg"
+owner = "ELIXIR"
+source = "ELIXIR Hub logos and visuals, elixir-europe.org/documents/elixir-logos-and-other-visuals"
+
+[svg."elixir/ELIXIR_logo_standard.svg"]
+path = "elixir/hub/ELIXIR logo (vector files)/ELIXIR_logo_standard.svg"
+owner = "ELIXIR"
+source = "ELIXIR Hub logos and visuals, elixir-europe.org/documents/elixir-logos-and-other-visuals"
+
+[svg."elixir/Icon-text_ComputePlatform.svg"]
+path = "elixir/platforms/Vector files/Icon-text_ComputePlatform.svg"
+owner = "ELIXIR"
+source = "ELIXIR Hub logos and visuals, elixir-europe.org/documents/elixir-logos-and-other-visuals"
+
+[svg."elixir/Icon_ComputePlatform.svg"]
+path = "elixir/platforms/Vector files/Icon_ComputePlatform.svg"
+owner = "ELIXIR"
+source = "ELIXIR Hub logos and visuals, elixir-europe.org/documents/elixir-logos-and-other-visuals"
+
+[svg."eoc/logo_elixir_on_cloud.svg"]
+own = true
+path = "logo_elixir_on_cloud.svg"
+owner = "ELIXIR On-Cloud"
+source = "this repository"
+
+[svg."eoc/logo_elixir_on_cloud_lockup.svg"]
+own = true
+path = "logo_elixir_on_cloud_lockup.svg"
+owner = "ELIXIR On-Cloud"
+source = "this repository"
+
+[svg."eoc/logo_elixir_on_cloud_lockup_night.svg"]
+own = true
+path = "logo_elixir_on_cloud_lockup_night.svg"
+owner = "ELIXIR On-Cloud"
+source = "this repository"
+
+[svg."eoc/logo_elixir_on_cloud_mark.svg"]
+own = true
+path = "logo_elixir_on_cloud_mark.svg"
+owner = "ELIXIR On-Cloud"
+source = "this repository"
+
+[svg."eoc/logo_elixir_on_cloud_mark_night.svg"]
+own = true
+path = "logo_elixir_on_cloud_mark_night.svg"
+owner = "ELIXIR On-Cloud"
+source = "this repository"
+
+[svg."eoc/logo_elixir_on_cloud_mono.svg"]
+own = true
+path = "logo_elixir_on_cloud_mono.svg"
+owner = "ELIXIR On-Cloud"
+source = "this repository"
+
+[svg."eoc/logo_elixir_on_cloud_night.svg"]
+own = true
+path = "logo_elixir_on_cloud_night.svg"
+owner = "ELIXIR On-Cloud"
+source = "this repository"
+
+[svg."eu/EU-emblem_RGB.svg"]
+path = "eu/svg/EU-emblem_RGB.svg"
+owner = "European Union"
+source = "european-union.europa.eu, symbols: European flag"
+
+[svg."partners/NEBIUS-color.svg"]
+path = "nebius/svg/NEBIUS-color.svg"
+owner = "Nebius"
+source = "nebius.com/media-kit"
+
+[svg."partners/NEBIUS-outline-black.svg"]
+path = "nebius/svg/NEBIUS-outline-black.svg"
+owner = "Nebius"
+source = "nebius.com/media-kit"
+
+[svg."partners/NEBIUS-outline-deep-blue.svg"]
+path = "nebius/svg/NEBIUS-outline-deep-blue.svg"
+owner = "Nebius"
+source = "nebius.com/media-kit"
+
+[svg."partners/NEBIUS-outline-white.svg"]
+path = "nebius/svg/NEBIUS-outline-white.svg"
+owner = "Nebius"
+source = "nebius.com/media-kit"
+
+[svg."partners/athena-rc-logo-greek.svg"]
+path = "athena-rc/svg/athena-rc-logo-greek.svg"
+owner = "Athena Research Center"
+source = "athenarc.gr pages"
+
+[svg."partners/athena-rc-logo.svg"]
+path = "athena-rc/svg/athena-rc-logo.svg"
+owner = "Athena Research Center"
+source = "athenarc.gr pages"
+
+[svg."partners/bih.svg"]
+path = "bih/svg_source_unknown/bih.svg"
+owner = "Berlin Institute of Health at Charité (BIH)"
+source = "elixir-cloud-aai/landing-page (original source unknown)"
+
+[svg."partners/cerit-sc.svg"]
+path = "cerit_sc/svg_source_unknown/cerit-sc.svg"
+owner = "CERIT-SC, Masaryk University"
+source = "elixir-cloud-aai/landing-page (original source unknown)"
+
+[svg."partners/csc.svg"]
+path = "csc/svg_source_unknown/csc.svg"
+owner = "CSC – IT Center for Science"
+source = "elixir-cloud-aai/landing-page (original source unknown)"
+
+[svg."partners/elixir-nodes/elixir-czech-republic_dark-bg.svg"]
+path = "elixir/nodes/ELIXIR Czech Republic/02 For dark background/ELIXIR Node logos_Czech Republic.svg"
+owner = "ELIXIR (Node logos)"
+source = "ELIXIR Hub logos and visuals, elixir-europe.org/documents/elixir-logos-and-other-visuals"
+
+[svg."partners/elixir-nodes/elixir-czech-republic_light-bg.svg"]
+path = "elixir/nodes/ELIXIR Czech Republic/01 For light background/ELIXIR Czech Republic logo.svg"
+owner = "ELIXIR (Node logos)"
+source = "ELIXIR Hub logos and visuals, elixir-europe.org/documents/elixir-logos-and-other-visuals"
+
+[svg."partners/elixir-nodes/elixir-czech-republic_orange-bg.svg"]
+path = "elixir/nodes/ELIXIR Czech Republic/03 For orange background/ELIXIR Node logos_Czech republic - white.svg"
+owner = "ELIXIR (Node logos)"
+source = "ELIXIR Hub logos and visuals, elixir-europe.org/documents/elixir-logos-and-other-visuals"
+
+[svg."partners/elixir-nodes/elixir-finland_dark-bg.svg"]
+path = "elixir/nodes/ELIXIR Finland/02 For dark background/ELIXIR Node logos_Finland_dark bg.svg"
+owner = "ELIXIR (Node logos)"
+source = "ELIXIR Hub logos and visuals, elixir-europe.org/documents/elixir-logos-and-other-visuals"
+
+[svg."partners/elixir-nodes/elixir-finland_light-bg.svg"]
+path = "elixir/nodes/ELIXIR Finland/01 For light background/ELIXIR Node logos_Finland_standard.svg"
+owner = "ELIXIR (Node logos)"
+source = "ELIXIR Hub logos and visuals, elixir-europe.org/documents/elixir-logos-and-other-visuals"
+
+[svg."partners/elixir-nodes/elixir-finland_orange-bg.svg"]
+path = "elixir/nodes/ELIXIR Finland/03 For orange background/ELIXIR Node logos_Finland - white.svg"
+owner = "ELIXIR (Node logos)"
+source = "ELIXIR Hub logos and visuals, elixir-europe.org/documents/elixir-logos-and-other-visuals"
+
+[svg."partners/elixir-nodes/elixir-germany_dark-bg.svg"]
+path = "elixir/nodes/ELIXIR Germany/02 For dark background/ELIXIR Node logos_Germany.svg"
+owner = "ELIXIR (Node logos)"
+source = "ELIXIR Hub logos and visuals, elixir-europe.org/documents/elixir-logos-and-other-visuals"
+
+[svg."partners/elixir-nodes/elixir-germany_light-bg.svg"]
+path = "elixir/nodes/ELIXIR Germany/01 For light background/ELIXIR Germany logo.svg"
+owner = "ELIXIR (Node logos)"
+source = "ELIXIR Hub logos and visuals, elixir-europe.org/documents/elixir-logos-and-other-visuals"
+
+[svg."partners/elixir-nodes/elixir-germany_orange-bg.svg"]
+path = "elixir/nodes/ELIXIR Germany/03 For orange background/ELIXIR Node logos_Germany - white.svg"
+owner = "ELIXIR (Node logos)"
+source = "ELIXIR Hub logos and visuals, elixir-europe.org/documents/elixir-logos-and-other-visuals"
+
+[svg."partners/elixir-nodes/elixir-greece_dark-bg.svg"]
+path = "elixir/nodes/ELIXIR Greece/02 For dark background/ELIXIR Node logos_Greece.svg"
+owner = "ELIXIR (Node logos)"
+source = "ELIXIR Hub logos and visuals, elixir-europe.org/documents/elixir-logos-and-other-visuals"
+
+[svg."partners/elixir-nodes/elixir-greece_light-bg.svg"]
+path = "elixir/nodes/ELIXIR Greece/01 For light background/ELIXIR Greece logo.svg"
+owner = "ELIXIR (Node logos)"
+source = "ELIXIR Hub logos and visuals, elixir-europe.org/documents/elixir-logos-and-other-visuals"
+
+[svg."partners/elixir-nodes/elixir-greece_orange-bg.svg"]
+path = "elixir/nodes/ELIXIR Greece/03 For orange background/ELIXIR Node logos_Greece - white.svg"
+owner = "ELIXIR (Node logos)"
+source = "ELIXIR Hub logos and visuals, elixir-europe.org/documents/elixir-logos-and-other-visuals"
+
+[svg."partners/ga4gh.svg"]
+path = "ga4gh/svg/GA-logo-horizontal-tag-RGB.svg"
+owner = "Global Alliance for Genomics and Health (GA4GH)"
+source = "ga4gh.org theme"
+
+[svg."partners/genxt.logo.inversed.svg"]
+path = "genxt/svg/genxt.logo.inversed.svg"
+owner = "GenXT"
+source = "official, provided directly (see the logo folder's source note)"
+
+[svg."partners/genxt.logo.svg"]
+path = "genxt/svg/genxt.logo.svg"
+owner = "GenXT"
+source = "official, provided directly (see the logo folder's source note)"
+
+[svg."partners/jan-digitrust-logo-full.svg"]
+path = "jan_digitrust/svg/jan-digitrust-logo-full.svg"
+owner = "JAN DIGITRUST"
+source = "official, provided directly (see the logo folder's source note)"
+
+[svg."partners/jan-digitrust-logo.svg"]
+path = "jan_digitrust/svg/jan-digitrust-logo.svg"
+owner = "JAN DIGITRUST"
+source = "official, provided directly (see the logo folder's source note)"
+
+[svg."partners/nebius-symbol.svg"]
+path = "nebius/svg/nebius-symbol.svg"
+owner = "Nebius"
+source = "nebius.com/favicon/favicon.svg"
+
+[svg."tech/kubernetes.svg"]
+path = "kubernetes/svg/logo.svg"
+owner = "The Linux Foundation (Kubernetes)"
+source = "github.com/kubernetes/kubernetes, logo/"
+
+[svg."tech/kubernetes_name_blue.svg"]
+path = "kubernetes/svg/name_blue.svg"
+owner = "The Linux Foundation (Kubernetes)"
+source = "github.com/kubernetes/kubernetes, logo/"
+
+[svg."tech/kubernetes_name_white.svg"]
+path = "kubernetes/svg/name_white.svg"
+owner = "The Linux Foundation (Kubernetes)"
+source = "github.com/kubernetes/kubernetes, logo/"
+
+[svg."tech/nextflow-icon-dark.svg"]
+path = "nextflow/svg/nextflow-icon-dark.svg"
+owner = "Seqera (Nextflow)"
+source = "github.com/nextflow-io/trademark"
+
+[svg."tech/nextflow-icon-white.svg"]
+path = "nextflow/svg/nextflow-icon-white.svg"
+owner = "Seqera (Nextflow)"
+source = "github.com/nextflow-io/trademark"
+
+[svg."tech/nextflow-icon.svg"]
+path = "nextflow/svg/nextflow-icon.svg"
+owner = "Seqera (Nextflow)"
+source = "github.com/nextflow-io/trademark"
+
+[svg."tech/nextflow-logo-bg-dark.svg"]
+path = "nextflow/svg/nextflow-logo-bg-dark.svg"
+owner = "Seqera (Nextflow)"
+source = "github.com/nextflow-io/trademark"
+
+[svg."tech/nextflow-logo-bg-light.svg"]
+path = "nextflow/svg/nextflow-logo-bg-light.svg"
+owner = "Seqera (Nextflow)"
+source = "github.com/nextflow-io/trademark"
+
+[svg."tech/nextflow-logo-dark.svg"]
+path = "nextflow/svg/nextflow-logo-dark.svg"
+owner = "Seqera (Nextflow)"
+source = "github.com/nextflow-io/trademark"
+
+[svg."tech/nextflow-logo-white.svg"]
+path = "nextflow/svg/nextflow-logo-white.svg"
+owner = "Seqera (Nextflow)"
+source = "github.com/nextflow-io/trademark"
+
+[svg."tech/nvidia-logo-square.svg"]
+path = "nvidia/svg/nvidia-logo-square.svg"
+owner = "NVIDIA"
+source = "Wikimedia Commons (not NVIDIA directly)"
+
+[svg."tech/nvidia-logo.svg"]
+path = "nvidia/svg/nvidia-logo.svg"
+owner = "NVIDIA"
+source = "Wikimedia Commons (not NVIDIA directly)"
+
+[svg."tech/openid.svg"]
+path = "openid/svg_source_unknown/OpenID-logo.svg"
+owner = "OpenID Foundation"
+source = "unknown"
+
+[svg."tech/openshift.svg"]
+path = "openshift/svg_source_unknown/openshift-logo@logotyp.us.svg"
+owner = "Red Hat (OpenShift)"
+source = "logotyp.us (unofficial; old design)"
+
+[svg."tech/openwdl-full-cyan-logo-black-text.svg"]
+path = "openwdl/svg/full-cyan-logo-black-text.svg"
+owner = "OpenWDL"
+source = "brand.openwdl.org"
+
+[svg."tech/openwdl-full-cyan-logo-white-text.svg"]
+path = "openwdl/svg/full-cyan-logo-white-text.svg"
+owner = "OpenWDL"
+source = "brand.openwdl.org"
+
+[svg."tech/openwdl-full-logo-black.svg"]
+path = "openwdl/svg/full-logo-black.svg"
+owner = "OpenWDL"
+source = "brand.openwdl.org"
+
+[svg."tech/openwdl-full-logo-white.svg"]
+path = "openwdl/svg/full-logo-white.svg"
+owner = "OpenWDL"
+source = "brand.openwdl.org"
+
+[svg."tech/openwdl-icon.svg"]
+path = "openwdl/svg/icon.svg"
+owner = "OpenWDL"
+source = "brand.openwdl.org"
+
+[svg."tech/openwdl-logo-black.svg"]
+path = "openwdl/svg/logo-black.svg"
+owner = "OpenWDL"
+source = "brand.openwdl.org"
+
+[svg."tech/openwdl-logo-cyan.svg"]
+path = "openwdl/svg/logo-cyan.svg"
+owner = "OpenWDL"
+source = "brand.openwdl.org"
+
+[svg."tech/openwdl-logo-white.svg"]
+path = "openwdl/svg/logo-white.svg"
+owner = "OpenWDL"
+source = "brand.openwdl.org"
+
+[svg."tech/snakemake.svg"]
+path = "snakemake/svg/logo.svg"
+owner = "Snakemake project"
+source = "github.com/snakemake/snakemake"
+
+[svg."tech/snakemake_big.svg"]
+path = "snakemake/svg/biglogo.svg"
+owner = "Snakemake project"
+source = "github.com/snakemake/snakemake"
+
+# --- PNG logos (no SVG exists) -------------------------------------------------------------
+
+[png."elsri_logo-wosub.png"]
+path = "ls_aai/png_source_unknown/elsri_logo--wosub.png"
+owner = "Life Science RI (LS Login)"
+source = "unknown"
+
+[png."iiap_nas_ra_logo.png"]
+path = "iiap_nas_ra/png/iiap_nas_ra_logo.png"
+owner = "Institute for Informatics and Automation Problems of NAS RA (IIAP NAS RA)"
+source = "official, provided directly (see the logo folder's source note)"
+
+[png."ls-login-button-grey-wide.png"]
+path = "ls_aai/png/ls-login-button-grey-wide.png"
+owner = "Life Science RI (LS Login)"
+source = "lifescience-ri.eu/ls-login"
+
+[png."openid-foundation-logo.png"]
+path = "openid/png/openid-foundation-logo.png"
+owner = "OpenID Foundation"
+source = "openid.net (site logo)"
+
+[png."openid-foundation-mark.png"]
+path = "openid/png_custom/openid-foundation-mark.png"
+owner = "OpenID Foundation"
+source = "crop of the openid.net site logo"
+
+# --- Slide templates (third-party; the deck builds on them) ----------------------------------
+# Not in the logo folder yet: set EOC_DECK_TEMPLATE / EOC_ELIXIR_STD_SLIDES, or store them at
+# these paths in the logo folder.
+[template."elixir-template-2025"]
+path = "elixir/templates/elixir-template-2025.pptx"
+env = "EOC_DECK_TEMPLATE"
+owner = "ELIXIR"
+source = "ELIXIR slide template 2025 (ELIXIR Hub)"
+
+[template."elixir-standard-slides-2026-11"]
+path = "elixir/templates/ELIXIR standard slides November 2026.pptx"
+env = "EOC_ELIXIR_STD_SLIDES"
+owner = "ELIXIR"
+source = "ELIXIR standard slides, November 2026 (ELIXIR Hub); slide 31 is copied into the deck"
