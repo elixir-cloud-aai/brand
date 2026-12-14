@@ -399,7 +399,7 @@ def where() -> None:
     b.append(arrow(a0 - ox, q["mid"] - oy, a1 - ox, q["mid"] - oy, SUBTLE, 1.8, 7.0))
     lx, ly, lw, _ = q["lockup"]
     b.append(logo("eoc/logo_elixir_on_cloud_lockup.svg", lx - ox, ly - oy, w=lw)[0])
-    for (key, _, _), px in zip(PROGRAMME, g["prog_x"]):
+    for (key, _, _), px in zip(PROGRAMME, deck.where_prog_x()):
         data = base64.b64encode(programme_icon_png(key)).decode()
         sz = g["prog_icon"]
         b.append(f'<image x="{px - ox:.2f}" y="{g["prog_top"] - oy:.2f}" width="{sz}" height="{sz}" '

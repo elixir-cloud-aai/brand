@@ -81,7 +81,7 @@ L = {
                   rows=(150.0, 206.0, 262.0, 318.0), wp_icon=32.0, wp_x=286.0, wp_text_gap=14.0,
                   wp_num=16, wp_theme=20, brace_l=258.0, brace_r=452.0, brace_top=132.0,
                   brace_bot=336.0, arrow=(470.0, 524.0), lockup_x=534.0, lockup_w=300.0,
-                  prog_top=376.0, prog_icon=44.0, prog_gap=12.0, prog_x=(56.0, 420.0),
+                  prog_top=376.0, prog_icon=44.0, prog_gap=12.0, prog_x=(56.0, None),  # 2nd x from where_prog_x() (round 4)
                   prog_kind=14, prog_name=16),
     # round 3, new slide after 3: GA4GH Driver Project
     "ga4gh": dict(fig_x=56.0, fig_y=110.0, fig_h=322.0, credit=12, col_x=520.0, col_w=319.0,
@@ -100,7 +100,8 @@ L = {
                     chip_gap=12.0, pad=CARD_P, fill=1.0, plug=18),
     # slide 7: trust
     "trust": dict(band_top=174.0, band_bot=322.0, narrow=0.5, icon=40.0, icon_gap=12.0, head=22,
-                  det=16, pad=24.0, button_h=30.0, button_gap=14.0),  # button under step 1, on the band
+                  det=16, pad=24.0, button_h=30.0, button_gap=14.0,
+                  text_dy=4.75),  # round 4: text ink block centred on the icon, measured in Google's export  # button under step 1, on the band
     # slide 8: testbed
     "testbed": dict(inset=40.0, t=44.0, cyc=196.0, label=20, hop=16, label_gap=10.0, chip=40.0,
                     chip_gap=6.0, chips_gap=12.0, button_h=30.0, arrow_w=2.2, arrow_hd=8.0,
@@ -269,6 +270,17 @@ def chip_row_w(n: int) -> float:
 def map_obj(x: float = 0.0, y: float = 0.0) -> Map:
     g = L["map"]
     return Map(x, y, g["w"], g["h"], extent=g["extent"])
+
+
+def where_prog_x() -> tuple[float, float]:
+    """Slide 3: x of the Tier and Priority Area icons. Round 4: the gap between the Tier
+    label and the Priority Area icon is one icon width, so the pair doesn't suggest an alignment
+    with the schema above; the pair stays left-aligned with the content."""
+    g = L["where"]
+    x0 = g["prog_x"][0]
+    kind, name = "ELIXIR Tier", "Technology"
+    tier_w = max(tw(kind, g["prog_kind"]), tw(name, g["prog_name"], 700))
+    return x0, round(x0 + g["prog_icon"] + g["prog_gap"] + tier_w + g["prog_icon"], 2)
 
 
 def trust_geom() -> dict:
@@ -704,7 +716,7 @@ def s7_trust(prs, n):
     for (ic, hd, det), sx in zip(TRUST_STEPS, trust_steps_x()):
         picture(s, n, f"trust-{ic}", sx, cy - g["icon"] / 2, alt=hd)
         tx = sx + g["icon"] + g["icon_gap"]
-        ctop = cy - blk / 2
+        ctop = cy - blk / 2 + g["text_dy"]
         text_at(s, tx, ctop - (ASC - CAP) * g["head"], [hd], g["head"], ROYAL, 700, name=hd)
         text_at(s, tx, ctop + g["head"] * CAP + 10 - (ASC - CAP) * g["det"] - 2, [det], g["det"],
                 GREY, name=det)

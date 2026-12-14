@@ -189,7 +189,7 @@ def batch_text_full(read: dict) -> list[dict]:
         r += text_box(f"r3_s3_wp{i}", "p3", q["text_x"], ry - 20, q["text_r"] - q["text_x"] + 10, 40,
                       [[(num + " ", gw["wp_num"], 600, MUTED, False), (theme, gw["wp_theme"], 700, ROYAL, False)]],
                       valign="MIDDLE")
-    for i, ((_, kind, name), px) in enumerate(zip(da.PROGRAMME, gw["prog_x"])):
+    for i, ((_, kind, name), px) in enumerate(zip(da.PROGRAMME, deck.where_prog_x())):
         lx = px + gw["prog_icon"] + gw["prog_gap"]
         r += text_box(f"r3_s3_prog{i}", "p3", lx, gw["prog_top"] - 4, 300, gw["prog_icon"] + 8,
                       [[(kind, gw["prog_kind"], 400, MUTED, False)], [(name, gw["prog_name"], 700, ROYAL, False)]],
