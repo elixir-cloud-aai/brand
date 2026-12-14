@@ -36,6 +36,8 @@ extend-exclude = [".cache", "out"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# The build scripts and the tests' shared constants (tests/helpers.py) import as top-level modules
+pythonpath = ["build", "tests"]
 addopts = ["-p", "no:cacheprovider"]
 
 [tool.ruff.lint]

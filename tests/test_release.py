@@ -6,19 +6,12 @@ import os
 import re
 import shutil
 import subprocess
-import sys
 import tomllib
-from pathlib import Path
 
 import pytest
 import yaml
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(Path(__file__).parent))
-sys.path.insert(0, str(ROOT / "build"))
-
-from previews import PREVIEWS  # noqa: E402
-from test_dist import PDFS  # noqa: E402
+from helpers import PDFS, PREVIEWS, ROOT
 
 WORKFLOW = ROOT / ".github" / "workflows" / "release.yml"
 # Where publish puts the inputs that prepare built (build/release_inputs.sh)

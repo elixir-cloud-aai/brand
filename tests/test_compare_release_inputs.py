@@ -3,16 +3,13 @@
 from __future__ import annotations
 
 import io
-import sys
 import zipfile
 from pathlib import Path
 
 import pytest
 from PIL import Image
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "build"))
-
-import compare_release_inputs as cri  # noqa: E402
+import compare_release_inputs as cri
 
 
 def png(size=(10, 10), colour=(0, 0, 0, 255), changes=()) -> bytes:

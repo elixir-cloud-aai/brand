@@ -3,16 +3,11 @@
 from __future__ import annotations
 
 import shutil
-import sys
-from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "build"))
-sys.path.insert(0, str(Path(__file__).parent))
-
-import previews  # noqa: E402
-from test_dist import PDFS  # noqa: E402
+import previews
+from helpers import PDFS
 
 
 def test_previews_of_released_pdfs():

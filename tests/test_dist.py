@@ -4,20 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from pathlib import Path
-
-ROOT = Path(__file__).resolve().parents[1]
-DIST = ROOT / "dist"
-
-# The PDFs a release attaches from dist/; the release workflow builds the other assets (the
-# brand-kit ZIP and the previews, build/release_inputs.sh). Keep in sync with
-# `.github/workflows/release.yml`
-PDFS = [
-    "elixir-on-cloud-brand-kit.pdf",
-    "elixir-on-cloud-flyer-a5.pdf",
-    "elixir-on-cloud-poster-a0.pdf",
-    "elixir-on-cloud-deck.pdf",
-]
+from helpers import DIST, PDFS
 
 
 @pytest.mark.parametrize("name", PDFS)

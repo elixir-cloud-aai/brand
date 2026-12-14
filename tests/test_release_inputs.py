@@ -8,16 +8,13 @@ from __future__ import annotations
 
 import hashlib
 import os
-import sys
 import zipfile
 from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "build"))
-
-import previews  # noqa: E402
+from helpers import PREVIEWS, ROOT
+from previews import page_size, pixel_size, png_size
 
 ZIP_NAME = "elixir-on-cloud-brand-kit.zip"
 
@@ -67,15 +64,15 @@ def test_zip_has_logos(members):
 
 def test_previews(built):
     names = sorted(p.name for p in (built / "previews").iterdir())
-    assert names == sorted(p.name for p in previews.PREVIEWS)
-    for p in previews.PREVIEWS:
-        size = previews.pixel_size(*previews.page_size(ROOT / "dist" / p.pdf, p.page), p.dpi)
-        assert previews.png_size(built / "previews" / p.name) == size, p.name
+    assert names == sorted(p.name for p in PREVIEWS)
+    for p in PREVIEWS:
+        size = pixel_size(*page_size(ROOT / "dist" / p.pdf, p.page), p.dpi)
+        assert png_size(built / "previews" / p.name) == size, p.name
 
 
 def test_checksums(built):
     lines = (built / "SHA256SUMS").read_text(encoding="utf-8").splitlines()
     sums = dict(reversed(line.split("  ", 1)) for line in lines)
-    assert sorted(sums) == sorted([ZIP_NAME, *(f"previews/{p.name}" for p in previews.PREVIEWS)])
+    assert sorted(sums) == sorted([ZIP_NAME, *(f"previews/{p.name}" for p in PREVIEWS)])
     for name, digest in sums.items():
         assert hashlib.sha256((built / name).read_bytes()).hexdigest() == digest, name
