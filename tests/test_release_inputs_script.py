@@ -19,11 +19,14 @@ def check(out: str | None, cwd) -> subprocess.CompletedProcess:
     return subprocess.run(args, cwd=cwd, capture_output=True, text=True)
 
 
-def test_default_folder():
-    # Accepted, or refused only for content left by something else
-    result = check(None, ROOT)
-    assert str(ROOT / "out" / "release-inputs") in result.stdout + result.stderr
-    assert result.returncode == 0 or "no .release-inputs" in result.stderr
+def test_default_folder(tmp_path):
+    # In a copy of the script, so that no earlier build in this checkout changes the outcome
+    (tmp_path / "repo" / "build").mkdir(parents=True)
+    shutil.copy2(SCRIPT, tmp_path / "repo" / "build")
+    script = tmp_path / "repo" / "build" / SCRIPT.name
+    result = subprocess.run(["bash", str(script), "--check-out-dir"], cwd=tmp_path, capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+    assert result.stdout == f"{tmp_path / 'repo' / 'out' / 'release-inputs'}\n"
 
 
 def test_relative_to_callers_folder(tmp_path):
