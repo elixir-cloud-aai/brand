@@ -252,16 +252,18 @@ uv run python build/compare_release_inputs.py \
 
 The deck is finished in Google Slides (see "Slide template"); its PDF export goes into `dist/`.
 `build/deck.py` builds the first version of the deck (`out/elixir-on-cloud-deck.pptx`), and
-`build/deck_round3.py` writes the Slides API requests that applied a later review to the Google
-deck in place. `build/deck_preview.sh` renders a LibreOffice preview of the PPTX, which is not the
-released deck.
+`build/deck_round3.py` and `build/deck_round4.py` write the Slides API requests that applied later
+reviews to the Google deck in place. The Slides API inserts images only from URLs Google can
+fetch: `build/deck_image_carrier.py` packs deck graphics into a PPTX that, uploaded to Drive as
+Google Slides, gives them such URLs. `build/deck_preview.sh` renders a LibreOffice preview of the
+PPTX, which is not the released deck.
 
 ### Slide template
 
 The slide deck is a Google Slides template: [make a copy][slides-copy] to give a talk, or
-[view it][slides-view]. The template is the master of the deck: `build/deck.py` and
-`build/deck_round3.py` built its graphics and record the review; later changes go into the
-template. Slide 1 holds the placeholders "Speaker name" and "Event · date"; fill them
+[view it][slides-view]. The template is the master of the deck: `build/deck.py`,
+`build/deck_round3.py` and `build/deck_round4.py` built its graphics and record the reviews; later
+changes go into the template. Slide 1 holds the placeholders "Speaker name" and "Event · date"; fill them
 in your copy. The hidden "[Live demo]" divider is skipped when presenting.
 
 The released PDF (`dist/elixir-on-cloud-deck.pdf`) is made from a copy of the template:

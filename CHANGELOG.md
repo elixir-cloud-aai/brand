@@ -10,10 +10,11 @@ details.
 
 - Reviewed slide deck (#3): new title slide, problem and solution, the
   deck's place in the ELIXIR Compute Platform, a GA4GH slide, a lighter trust
-  slide, the acknowledgements in three rows with the fixed GENXT logo, and a
-  new closing slide; `dist/elixir-on-cloud-deck.pdf` is the reviewed deck
-  without placeholders or hidden slides. The deck is a Google Slides template
-  (README.md, "Slide template").
+  slide with its text centred on the icons, the acknowledgements in three rows
+  with the fixed GENXT logo, and a new closing slide;
+  `dist/elixir-on-cloud-deck.pdf` is the reviewed deck without placeholders or
+  hidden slides. The deck is a Google Slides template (README.md, "Slide
+  template").
 - Release workflow (#8): releases are published from a signed tag with the
   organisation's shared release actions, after approval in the `release`
   environment; every asset comes from the tagged commit: the PDFs of `dist/`,
