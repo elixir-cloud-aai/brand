@@ -79,3 +79,12 @@ def test_deck_pdf_is_the_release_export():
     text = subprocess.run(["pdftotext", str(DECK), "-"], capture_output=True, text=True, check=True).stdout
     for placeholder in ("Live demo", "Speaker name", "Event · date"):
         assert placeholder not in text
+
+
+def test_ci_uploads_release_inputs_only_after_success():
+    """A failed build must not leave an artifact named like a good one (partial files)."""
+    ci = yaml.safe_load((ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8"))
+    steps = ci["jobs"]["release-inputs"]["steps"]
+    uploads = {s["with"]["name"]: s.get("if", "success()") for s in steps if "upload-artifact" in s.get("uses", "")}
+    assert uploads["release-inputs"] in ("success()", "${{ success() }}")
+    assert "failure()" in uploads["release-inputs-failed"]

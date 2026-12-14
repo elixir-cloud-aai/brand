@@ -205,12 +205,21 @@ jobs:
         with:
           out-dir: ${{ runner.temp }}/release-inputs
       - name: Upload release inputs
-        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-inputs
           path: ${{ runner.temp }}/release-inputs/
           if-no-files-found: error
+          include-hidden-files: true
+          overwrite: true
+      # A failed build's partial output and logs, under a name that says so
+      - name: Upload partial release inputs
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-inputs-failed
+          path: ${{ runner.temp }}/release-inputs/
+          if-no-files-found: ignore
           include-hidden-files: true
           overwrite: true
 
