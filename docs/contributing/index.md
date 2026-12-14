@@ -21,7 +21,7 @@ export EOC_LOGO_DIR=/path/to/logos   # the logo folder (maintainers only), see R
 - Build output (`out/`) is not committed; the final PDFs go into `dist/` with the release pull
   request (README.md, "Producing `dist/`"). The release workflow builds the brand-kit ZIP and the
   PNG previews from the tagged commit (README.md, "Release inputs"); CI builds them on every pull
-  request (artifact `release-inputs`).
+  request (artifact `release-inputs`; `release-inputs-failed` after a failed build).
 - A change of the build scripts that should not change the designs keeps the SVG outputs byte for
   byte: build before and after the change and compare `out/*.svg`.
 

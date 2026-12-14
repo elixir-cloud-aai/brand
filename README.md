@@ -243,8 +243,9 @@ Inkscape AppImage (installed and checked by `build/install_inkscape.sh`), and ex
 versions of ImageMagick and Poppler from the [Ubuntu snapshot archive](https://snapshot.ubuntu.com/)
 at a fixed date (`build/install_apt_tools.sh`); `versions.txt` in the output records the versions.
 Inkscape sees only the fonts of [`fonts/`](fonts/) and its default preferences. CI builds the
-inputs on every pull request and push (artifact `release-inputs`), so that a broken build shows
-before a tag.
+inputs on every pull request and push (artifact `release-inputs`, uploaded only when the build
+and its checks pass; a failed build uploads what it has as `release-inputs-failed`), so that a
+broken build shows before a tag.
 
 `build/compare_release_inputs.py` compares two builds, for example a fork's dry run of the
 release workflow against a local build: missing or extra files, byte equality of SVGs, ICOs and
