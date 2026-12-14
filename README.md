@@ -13,6 +13,7 @@
 [![Licence: build scripts][badge-license-apache]][badge-url-license-apache]
 [![Build_status][badge-build-status]][badge-url-build-status]
 [![GitHub_tag][badge-github-tag]][badge-url-github-tag]
+[![DOI][badge-doi]][badge-url-doi]
 
 The brand of [ELIXIR On-Cloud](https://elixir-on.cloud/): the brand guide below, our logos, icons,
 fonts and wording, and the scripts that build the brand kit, the flyer, the poster and the slide
@@ -356,9 +357,11 @@ This repository follows the [REUSE](https://reuse.software/) specification
 
 ## Citation
 
-If you use the ELIXIR On-Cloud brand materials, please cite them using the metadata in
-[`CITATION.cff`](CITATION.cff); on GitHub, "Cite this repository" in the sidebar formats it as APA
-or BibTeX.
+If you use the ELIXIR On-Cloud brand materials, please cite them with their DOI
+[10.5281/zenodo.25176014](https://doi.org/10.5281/zenodo.25176014), which always resolves to the
+latest version on [Zenodo](https://zenodo.org/); the Zenodo record lists the DOI of each version,
+too. The citation metadata is in [`CITATION.cff`](CITATION.cff): on GitHub, "Cite this repository"
+in the sidebar formats it as APA or BibTeX.
 
 ## Contributing
 
@@ -367,10 +370,12 @@ Contributions are welcome! See the organisation's [contributing guide][contribut
 [code of conduct][code-of-conduct].
 
 [badge-build-status]: <https://github.com/elixir-cloud-aai/brand/actions/workflows/ci.yml/badge.svg?branch=dev>
+[badge-doi]: <https://zenodo.org/badge/DOI/10.5281/zenodo.25176014.svg>
 [badge-github-tag]: <https://img.shields.io/github/v/tag/elixir-cloud-aai/brand?color=C39BD3>
 [badge-license-apache]: <https://img.shields.io/badge/scripts-Apache%202.0-blue.svg>
 [badge-license-cc]: <https://img.shields.io/badge/designs-CC%20BY%204.0-lightgrey.svg>
 [badge-url-build-status]: <https://github.com/elixir-cloud-aai/brand/actions/workflows/ci.yml?query=branch%3Adev>
+[badge-url-doi]: <https://doi.org/10.5281/zenodo.25176014>
 [badge-url-github-tag]: <https://github.com/elixir-cloud-aai/brand/releases>
 [badge-url-license-apache]: <https://www.apache.org/licenses/LICENSE-2.0>
 [badge-url-license-cc]: <https://creativecommons.org/licenses/by/4.0/>
