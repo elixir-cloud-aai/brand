@@ -58,7 +58,7 @@ wheels = [
 
 [[package]]
 name = "eoc-brand"
-version = "1.0.0"
+version = "1.1.0"
 source = { virtual = "." }
 dependencies = [
     { name = "fonttools" },
@@ -71,6 +71,7 @@ dependencies = [
 dev = [
     { name = "pre-commit" },
     { name = "pytest" },
+    { name = "pyyaml" },
     { name = "reuse" },
     { name = "ruff" },
     { name = "uv" },
@@ -88,6 +89,7 @@ requires-dist = [
 dev = [
     { name = "pre-commit", specifier = ">=4.0" },
     { name = "pytest", specifier = ">=9.0" },
+    { name = "pyyaml", specifier = ">=6.0" },
     { name = "reuse", specifier = ">=5.0" },
     { name = "ruff", specifier = ">=0.14" },
     { name = "uv", specifier = ">=0.9" },

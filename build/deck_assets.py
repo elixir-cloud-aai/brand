@@ -83,7 +83,12 @@ def logo_chip(name: str, rel: str, h: float, png_file: bool) -> None:
 
 def partners() -> None:
     for (name, src, kind), (_, w, h) in zip(PARTNERS, deck.ack_sizes()):
-        body = png(src, 0, 0, w, h) if kind == "png" else logo(src, 0, 0, w=w, h=h)[0]
+        if kind == "png":
+            body = png(src, 0, 0, w, h)
+        elif kind == "svg-ext":
+            body = genxt_fixed(w, h)
+        else:
+            body = logo(src, 0, 0, w=w, h=h)[0]
         save(name, w, h, body)
 
 
@@ -261,10 +266,188 @@ def wheel() -> None:
                  f'rx="{s * 0.15:.3f}" fill="{fill}" stroke="{TEAL}" stroke-width="{sw:.3f}"/>')
 
 
+# --- Round 3 (review v5, 13 Dec 2026) -----------------------------------------------------------
+PAPER_SLIDE = "#FAFAFA"   # content slide background
+SUBTLE = deck.MUTED       # #68747C: braces, the summarising arrow, the blocked arrows
+# Lucide (ISC licence, lucide-static 0.460.0, lucide.dev): drawn in our palette with our stroke
+LUCIDE = {
+    "lucide-cloud": '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
+    "lucide-history": '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>'
+                      '<path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+}
+# Slide 3: the four work-package themes of the ECP figure, numbers as there (13 Dec):
+# (number, theme, icon). Kit icons: "permission" (key, as "What you may do" on Trust), "data".
+WP_THEMES = [("WP2", "Access", "permission"), ("WP3", "Data", "data"),
+             ("WP4", "Cloud", "lucide-cloud"), ("WP5", "Provenance", "lucide-history")]
+PROGRAMME = [("tier-technology", "ELIXIR Tier", "Technology"),
+             ("priority-federated-service-delivery", "ELIXIR Priority Area", "Federated Service Delivery")]
+
+
+def any_icon(name: str, x: float, y: float, size: float, colour: str, width: float = 1.8) -> str:
+    if name in LUCIDE:
+        s = size / 24
+        return (f'<g transform="translate({x:.2f} {y:.2f}) scale({s:.4f})" fill="none" stroke="{colour}" '
+                f'stroke-width="{width}" stroke-linecap="round" stroke-linejoin="round">{LUCIDE[name]}</g>')
+    return icon(name, x, y, size, colour, width)
+
+
+def brace(x: float, y0: float, y1: float, d: int, k: float, colour: str, w: float) -> str:
+    """Curly brace from (x, y0) to (x, y1); its tip points to x + 2*d*k at mid-height."""
+    ym, sx, tx = (y0 + y1) / 2, x + d * k, x + 2 * d * k
+    p = (f"M{x:.2f} {y0:.2f}Q{sx:.2f} {y0:.2f} {sx:.2f} {y0 + k:.2f}L{sx:.2f} {ym - k:.2f}"
+         f"Q{sx:.2f} {ym:.2f} {tx:.2f} {ym:.2f}Q{sx:.2f} {ym:.2f} {sx:.2f} {ym + k:.2f}"
+         f"L{sx:.2f} {y1 - k:.2f}Q{sx:.2f} {y1:.2f} {x:.2f} {y1:.2f}")
+    return (f'<path d="{p}" fill="none" stroke="{colour}" stroke-width="{w}" stroke-linecap="round" '
+            f'stroke-linejoin="round"/>')
+
+
+def no_entry(cx: float, cy: float, r: float) -> str:
+    d = r * 0.62
+    return (f'<circle cx="{cx:.2f}" cy="{cy:.2f}" r="{r:.2f}" fill="{PAPER_SLIDE}" stroke="{ORANGE}" '
+            f'stroke-width="2.2"/><path d="M{cx - d:.2f} {cy - d:.2f}L{cx + d:.2f} {cy + d:.2f}" '
+            f'stroke="{ORANGE}" stroke-width="2.2" stroke-linecap="round"/>')
+
+
+def why2() -> None:
+    """Slide 2: left, data moved to the analysis (blocked); right, the analysis moved to the data."""
+    g = L["why2"]
+    w, h = g["w"], g["h"]
+    r, s, br, hy, sy = g["hub_r"], g["site"], g["badge_r"], g["hub_y"], g["site_y"]
+    b = [f'<path d="M{w / 2:.2f} 8L{w / 2:.2f} {h - 8:.2f}" stroke="{kit.LINE}" stroke-width="1.2"/>']
+    for half, cx in enumerate((w / 4, 3 * w / 4)):
+        xs = [cx + (i - 1.5) * g["site_dx"] for i in range(4)]
+        for x in xs:
+            if half == 0:  # data would have to travel up to the analysis: blocked
+                fx, fy = x, sy - s / 2 - g["arrow_gap"]
+                a = math.atan2(hy - fy, cx - fx)
+                tx, ty = cx - (r + 8) * math.cos(a), hy - (r + 8) * math.sin(a)
+                b.append(arrow(fx, fy, tx, ty, SUBTLE, 2.0, 8.0))
+                b.append(no_entry((fx + tx) / 2, (fy + ty) / 2, g["stop_r"]))
+            else:  # the analysis travels to every site and arrives on its tile
+                bx, by = x + s / 2 - 3, sy - s / 2 + 3
+                tx, ty = bx, by - (br + 3) - g["arrow_gap"]
+                a = math.atan2(ty - hy, tx - cx)
+                b.append(arrow(cx + (r + 8) * math.cos(a), hy + (r + 8) * math.sin(a), tx, ty, TEAL, 2.2, 8.0))
+        b.append(f'<circle cx="{cx:.2f}" cy="{hy}" r="{r}" fill="{TEAL}"/>')
+        b.append(icon("tasks", cx - 19, hy - 19, 38, WHITE, 1.8))
+        for x in xs:
+            b.append(f'<rect x="{x - s / 2:.2f}" y="{sy - s / 2:.2f}" width="{s}" height="{s}" '
+                     f'rx="{s * 0.2:.2f}" fill="{ROYAL}"/>')
+            b.append(icon("data", x - 16, sy - 16, 32, WHITE, 1.8))
+            if half == 1:
+                bx, by = x + s / 2 - 3, sy - s / 2 + 3
+                b.append(f'<circle cx="{bx:.2f}" cy="{by:.2f}" r="{br + 3}" fill="#FFFFFF"/>')
+                b.append(f'<circle cx="{bx:.2f}" cy="{by:.2f}" r="{br}" fill="{TEAL}"/>')
+                b.append(icon("tasks", bx - 9, by - 9, 18, WHITE, 2.0))
+    save("why-problem-solution", w, h, "".join(b))
+
+
+def where_geom() -> dict:
+    """Slide 3 positions in slide pt (shared by the graphic and the native labels)."""
+    g = L["where"]
+    rows = g["rows"]
+    mid = (rows[0] + rows[-1]) / 2
+    ecp_w = g["ecp_h"] * logo_ratio("elixir/Icon_ComputePlatform.svg")
+    label_h = 2 * g["ecp_label"] * deck.LH
+    top = mid - (g["ecp_h"] + 8 + label_h) / 2
+    tx = g["wp_x"] + g["wp_icon"] + g["wp_text_gap"]
+    sp = deck.tw(" ", g["wp_theme"], 700)
+    text_r = max(tx + deck.tw(n, g["wp_num"], 600) + sp + deck.tw(t, g["wp_theme"], 700)
+                 for n, t, _ in WP_THEMES)
+    brace_r = snap(text_r + 14)
+    ax0, ax1 = brace_r + 2 * 6 + 8, brace_r + 2 * 6 + 8 + 44
+    lw = min(g["lockup_w"], g["x"] + g["w"] - (ax1 + 10))
+    lh = lw / logo_ratio("eoc/logo_elixir_on_cloud_lockup.svg")
+    return dict(mid=mid, ecp=(g["ecp_cx"] - ecp_w / 2, top, ecp_w, g["ecp_h"]),
+                ecp_label_top=top + g["ecp_h"] + 8, text_x=tx, text_r=text_r,
+                brace_l=g["brace_l"], brace_r=brace_r, arrow=(ax0, ax1),
+                lockup=(ax1 + 10, mid - lh / 2, lw, lh))
+
+
+def programme_icon_png(key: str) -> bytes:
+    """Tier / Priority Area icon from ELIXIR's programme_icons.pptx, white surround made transparent."""
+    import io
+    import zipfile
+    from PIL import Image, ImageDraw
+    with zipfile.ZipFile(deck.PROGRAMME_PPTX) as z:
+        im = Image.open(io.BytesIO(z.read(deck.PROGRAMME_ICONS[key]))).convert("RGBA")
+    W, H = im.size
+    for seed in ((0, 0), (W - 1, 0), (0, H - 1), (W - 1, H - 1)):
+        if im.getpixel(seed)[3] and min(im.getpixel(seed)[:3]) > 235:
+            ImageDraw.floodfill(im, seed, (255, 255, 255, 0), thresh=40)
+    buf = io.BytesIO()
+    im.save(buf, "PNG")
+    return buf.getvalue()
+
+
+def where() -> None:
+    """Slide 3: ECP icon, brace, four themes with icons, brace, subtle arrow, EOC lockup;
+    ELIXIR Tier and Priority Area icons below. Words are native text on the slide."""
+    import base64
+    g, q = L["where"], where_geom()
+    ox, oy = g["x"], g["y"]
+    b = []
+    ex, ey, ew, eh = q["ecp"]
+    b.append(logo("elixir/Icon_ComputePlatform.svg", ex - ox, ey - oy, h=eh)[0])
+    y0, y1 = g["brace_top"] - oy, g["brace_bot"] - oy
+    b.append(brace(q["brace_l"] + 12 - ox, y0, y1, -1, 6, SUBTLE, 1.6))
+    for (num, theme, ic), ry in zip(WP_THEMES, g["rows"]):
+        sz = g["wp_icon"]
+        b.append(any_icon(ic, g["wp_x"] - ox, ry - sz / 2 - oy, sz, TEAL, 1.9))
+    b.append(brace(q["brace_r"] - ox, y0, y1, 1, 6, SUBTLE, 1.6))
+    a0, a1 = q["arrow"]
+    b.append(arrow(a0 - ox, q["mid"] - oy, a1 - ox, q["mid"] - oy, SUBTLE, 1.8, 7.0))
+    lx, ly, lw, _ = q["lockup"]
+    b.append(logo("eoc/logo_elixir_on_cloud_lockup.svg", lx - ox, ly - oy, w=lw)[0])
+    for (key, _, _), px in zip(PROGRAMME, deck.where_prog_x()):
+        data = base64.b64encode(programme_icon_png(key)).decode()
+        sz = g["prog_icon"]
+        b.append(f'<image x="{px - ox:.2f}" y="{g["prog_top"] - oy:.2f}" width="{sz}" height="{sz}" '
+                 f'preserveAspectRatio="xMidYMid meet" href="data:image/png;base64,{data}"/>')
+    save("where-ecp", g["w"], g["h"], "".join(b))
+
+
+def genxt_fixed(w: float, h: float) -> str:
+    """The fixed GENXT SVG (logo folder, build/logos.toml), trimmed to its drawn area."""
+    import re
+    src = Path(deck.GENXT_FIXED).read_text(encoding="utf-8")
+    src = re.sub(r"<\?xml.*?\?>|<!--.*?-->", "", src, flags=re.S)
+    src = re.sub(r"<sodipodi:namedview\b.*?(/>|</sodipodi:namedview>)", "", src, flags=re.S)
+    body = re.search(r"<svg\b[^>]*>(.*)</svg>", src, flags=re.S).group(1)
+    body = body.replace('id="', 'id="genxt-').replace("url(#", "url(#genxt-")
+    x0, y0, x1, y1, _, _ = deck.GENXT_INK
+    return (f'<svg x="0" y="0" width="{w:.3f}" height="{h:.3f}" viewBox="{x0} {y0} {x1 - x0} {y1 - y0}" '
+            f'preserveAspectRatio="xMidYMid meet" fill="none">{body}</svg>')
+
+
+def lockup_final() -> None:
+    _, _, w, _ = deck.final_lockup_geom()
+    rel = "eoc/logo_elixir_on_cloud_lockup.svg"
+    save("lockup-final", w, w / logo_ratio(rel), logo(rel, 0, 0, w=snap(w))[0])
+
+
+def ga4gh_slide() -> None:
+    """New slide: the GA4GH logo (SVG master) and GA4GH's figure (PNG at 300 dpi of its slide size)."""
+    from PIL import Image
+    g = L["ga4gh"]
+    w = g["logo_w"]
+    save("ga4gh-logo", w, w / logo_ratio("partners/ga4gh.svg"), logo("partners/ga4gh.svg", 0, 0, w=snap(w))[0])
+    with Image.open(deck.GA4GH_FIGURE) as im:
+        fh = g["fig_h"]
+        fw = fh * im.size[0] / im.size[1]
+        px = (round(fw * deck.DPI / 72), round(fh * deck.DPI / 72))
+        im.convert("RGB").resize(px, Image.LANCZOS).save(OUT / "ga4gh-figure.png", optimize=True)
+    WRITTEN.append(("ga4gh-figure (PNG only)", fw, fh))
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     lockups()
+    lockup_final()
     why()
+    why2()
+    where()
+    ga4gh_slide()
     icons()
     toolkit_chips()
     trust_band()

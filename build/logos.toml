@@ -194,11 +194,13 @@ source = "ga4gh.org theme"
 path = "genxt/svg/genxt.logo.inversed.svg"
 owner = "GenXT"
 source = "official, provided directly (see the logo folder's source note)"
+note = "the fixed SVGs of 13 December 2026 (colours and edges of the cube)"
 
 [svg."partners/genxt.logo.svg"]
 path = "genxt/svg/genxt.logo.svg"
 owner = "GenXT"
 source = "official, provided directly (see the logo folder's source note)"
+note = "the fixed SVGs of 13 December 2026 (colours and edges of the cube)"
 
 [svg."partners/jan-digitrust-logo-full.svg"]
 path = "jan_digitrust/svg/jan-digitrust-logo-full.svg"
@@ -362,6 +364,12 @@ path = "openid/png_custom/openid-foundation-mark.png"
 owner = "OpenID Foundation"
 source = "crop of the openid.net site logo"
 
+[png."Network-of-standards_Story-so-Far-copy.png"]
+path = "ga4gh/png/Network-of-standards_Story-so-Far-copy.png"
+owner = "Global Alliance for Genomics and Health (GA4GH)"
+source = "https://www.ga4gh.org/wp-content/uploads/Network-of-standards_Story-so-Far-copy.png"
+note = "the \"Network of standards\" figure of the deck's GA4GH slide (credited \"Image: GA4GH\")"
+
 # --- Slide templates (third-party; the deck builds on them) ----------------------------------
 # Not in the logo folder yet: set EOC_DECK_TEMPLATE / EOC_ELIXIR_STD_SLIDES, or store them at
 # these paths in the logo folder.
@@ -376,3 +384,10 @@ path = "elixir/templates/ELIXIR standard slides November 2026.pptx"
 env = "EOC_ELIXIR_STD_SLIDES"
 owner = "ELIXIR"
 source = "ELIXIR standard slides, November 2026 (ELIXIR Hub); slide 31 is copied into the deck"
+
+# ELIXIR's programme icons (not a template; a PPTX whose media the deck takes): the ELIXIR Tier
+# "Technology" and Priority Area "Federated service delivery" icons of the deck's slide 3
+[template."elixir-programme-icons"]
+path = "elixir/programme/programme_icons.pptx"
+owner = "ELIXIR"
+source = "ELIXIR programme icons (ELIXIR Hub)"

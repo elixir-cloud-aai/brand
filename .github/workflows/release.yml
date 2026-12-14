@@ -1,0 +1,259 @@
+# Release when a version tag `vX.Y.Z` is pushed (no pre-releases: the
+# version must be X.Y.Z, tests/test_release.py). `prepare` checks the tag
+# (annotated, signature verified by GitHub, on a commit of `main` for which
+# CI passed on `dev`), the version in `CITATION.cff` and `pyproject.toml`
+# and the curated notes
+# `docs/releases/<version>.md` with the shared actions of
+# elixir-cloud-aai/.github, then runs the tests of the citation metadata
+# (Zenodo archives the release with them), of `dist/` and of the release
+# metadata, builds the release inputs (`build/release_inputs.sh`), checks
+# them and records the SHA-256 of their checksum file. `publish` creates the
+# GitHub release with the curated notes, GitHub's generated notes and the
+# assets, whose build provenance it attests first, after approval in the
+# `release` environment, which `prepare` checks exists with its protection.
+# See "Releases" in `docs/contributing/index.md`.
+#
+# Every asset comes from the tagged commit: the PDFs of `dist/` as they are,
+# and the brand-kit ZIP and the PNG previews, which `prepare` builds: the
+# logo and icon files rendered from our own SVG masters (pinned Inkscape
+# AppImage and ImageMagick, `build/release-tools.env`), packaged with
+# the brand-kit PDF, `README.md` and `LICENSES/`, and the previews rendered
+# from the PDFs (pinned Poppler). No third-party logo is read (the designs need
+# them, so the PDFs themselves are committed).
+#
+# Releases are immutable (a repository setting) and release tags too (tag
+# rulesets): a failed release needs a new patch version. Re-run only the
+# failed jobs: re-running `prepare` after the release was published fails
+# there, as the release exists.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+# One run per tag, so that a run waiting for approval is not cancelled by
+# the run of another tag
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    name: Prepare release
+    # The Ubuntu release of the pinned packages (build/release-tools.env)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      # Read the CI runs of the release commit
+      actions: read
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+      sha: ${{ steps.release.outputs.sha }}
+      inputs_sha256: ${{ steps.inputs.outputs.sha256 }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The Python version of `ci.yml`
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      # Compared with the tag by check-release; reads the file only
+      - name: Read package version
+        id: package
+        run: |
+          version="$(python -I -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')"
+          echo "version=${version}" >> "${GITHUB_OUTPUT}"
+      # Guards against accidental releases, e.g., of unmerged or untested
+      # commits. Runs nothing of the tagged commit, so that the steps below
+      # only run once the tag is verified and the commit is on `main`
+      - name: Check release tag and commit
+        id: release
+        uses: elixir-cloud-aai/.github/actions/check-release@dcd7fa1486ed33b3d7f680d00510de71bfbfb82e # v1.3.0
+        with:
+          version: ${{ steps.package.outputs.version }}
+      # The approval in the `release` environment (required reviewer, tags
+      # `v*` only) guards this workflow's path against accidents: a release
+      # waits for the maintainer. It does not stop people with write access,
+      # who can change workflows. GitHub creates an environment that a job
+      # names but that doesn't exist, without any protection, so `publish`
+      # would run unapproved: fail unless `release` exists with a required
+      # reviewer and a deployment policy that allows only tags `v*`
+      - name: Check release environment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          if ! environment="$(gh api "repos/${REPOSITORY}/environments/release")"; then
+              echo "::error::No environment 'release' (or it can't be read): create it with a required reviewer and a deployment policy for tags v* (docs/contributing/index.md, \"Releases\")"
+              exit 1
+          fi
+          reviewers="$(jq '[.protection_rules[]? | select(.type == "required_reviewers") | .reviewers | length] | add // 0' <<< "${environment}")"
+          if [[ ! "${reviewers}" =~ ^[0-9]+$ || "${reviewers}" -lt 1 ]]; then
+              echo "::error::Environment 'release' has no required reviewer"
+              exit 1
+          fi
+          custom="$(jq -r '.deployment_branch_policy.custom_branch_policies // false' <<< "${environment}")"
+          policies="$(gh api "repos/${REPOSITORY}/environments/release/deployment-branch-policies" \
+              --jq '[.branch_policies[] | "\(.type // "branch") \(.name)"] | sort | join(",")')"
+          if [[ "${custom}" != "true" || "${policies}" != "tag v*" ]]; then
+              echo "::error::Environment 'release' must allow deployments from tags v* only (found: custom policies ${custom}, '${policies}')"
+              exit 1
+          fi
+          echo "Environment 'release': ${reviewers} required reviewer(s), deployments from tags v* only"
+      # The curated notes, the tags and the existing releases, before
+      # anything is published
+      - name: Check release notes
+        uses: elixir-cloud-aai/.github/actions/publish-release@dcd7fa1486ed33b3d7f680d00510de71bfbfb82e # v1.3.0
+        with:
+          notes: docs/releases/${{ steps.release.outputs.version }}.md
+          commit: ${{ steps.release.outputs.sha }}
+          check-only: "true"
+      - name: Set up uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version-file: uv.lock
+      - name: Install dependencies
+        run: uv sync --locked --python "$(which python)"
+      # ImageMagick (ICOs) and Poppler (previews; pdfinfo and pdftotext for
+      # the deck PDF test, which fails without them when CI is set), pinned
+      # in build/release-tools.env (Ubuntu snapshot archive)
+      - name: Install ImageMagick and Poppler
+        run: build/install_apt_tools.sh
+      # CITATION.cff as Zenodo accepts it (a single licence string, among
+      # others; release 1.0.0 got no DOI for a list), the PDFs of `dist/`,
+      # the versions, the asset lists of this workflow and the deck PDF
+      - name: Check citation metadata and release metadata
+        run: .venv/bin/python -m pytest tests/test_citation.py tests/test_dist.py tests/test_release.py
+      # The same local action as CI: pinned tools, build, tests of the outputs
+      - name: Build and check release inputs
+        uses: ./.github/actions/build-release-inputs
+        with:
+          out-dir: ${{ runner.temp }}/release-inputs
+      - name: Record release inputs
+        id: inputs
+        env:
+          DIR: ${{ runner.temp }}/release-inputs
+        run: |
+          # The artifact holds exactly the assets and their checksum file; the
+          # logs go into an artifact of their own, the marker file goes
+          mkdir -p "${RUNNER_TEMP}/release-inputs-logs"
+          mv "${DIR}/versions.txt" "${DIR}/inkscape.log" "${RUNNER_TEMP}/release-inputs-logs/"
+          rm "${DIR}/.release-inputs"
+          # For `publish` to check the downloaded files against
+          echo "sha256=$(sha256sum "${DIR}/SHA256SUMS" | cut -d ' ' -f 1)" >> "${GITHUB_OUTPUT}"
+      - name: Upload release inputs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-inputs
+          path: ${{ runner.temp }}/release-inputs/
+          if-no-files-found: error
+          # Re-runs of all jobs replace the files of the earlier attempt
+          overwrite: true
+      - name: Upload build logs
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-inputs-logs
+          path: ${{ runner.temp }}/release-inputs-logs/
+          if-no-files-found: warn
+          overwrite: true
+
+  publish:
+    name: Publish release
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: release
+      url: ${{ github.server_url }}/${{ github.repository }}/releases/tag/${{ github.ref_name }}
+    # Releases of two tags don't both decide to be the latest release
+    concurrency:
+      group: ${{ github.workflow }}-publish
+      cancel-in-progress: false
+    permissions:
+      # Create the release
+      contents: write
+      # Sigstore signing certificate and GitHub artifact attestations of the
+      # assets (build provenance)
+      id-token: write
+      attestations: write
+    steps:
+      # The commit checked by `prepare`; release tags cannot be moved (tag
+      # ruleset)
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ needs.prepare.outputs.sha }}
+      - name: Download release inputs
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-inputs
+          # In the workspace: publish-release takes asset paths relative to
+          # it (not tracked, so the checkout stays clean)
+          path: release-inputs/
+      # Any job of the run can overwrite artifacts with the run's token, so
+      # the artifact must be exactly the files that `prepare` built: the
+      # checksum file has the recorded SHA-256, every file it lists has its
+      # checksum, and there is no other file (hidden files count too)
+      - name: Check release inputs
+        env:
+          DIR: release-inputs
+          SHA256: ${{ needs.prepare.outputs.inputs_sha256 }}
+        run: |
+          if [[ ! "${SHA256}" =~ ^[0-9a-f]{64}$ ]]; then
+              echo "::error::Invalid checksum '${SHA256}'"
+              exit 1
+          fi
+          echo "${SHA256}  ${DIR}/SHA256SUMS" | sha256sum --check --strict
+          (cd "${DIR}" && sha256sum --check --strict SHA256SUMS)
+          listed="$( (cut -d ' ' -f 3- "${DIR}/SHA256SUMS"; echo SHA256SUMS) | sort)"
+          found="$(cd "${DIR}" && find . -type f -printf '%P\n' | sort)"
+          if [[ "${listed}" != "${found}" ]]; then
+              echo "::error::Unexpected files in the release inputs: ${found//$'\n'/ }"
+              exit 1
+          fi
+      # Build provenance of every asset, signed and stored by GitHub, before
+      # the release is created: `gh attestation verify <file> --repo
+      # elixir-cloud-aai/brand` (see "Releases" in docs/contributing/index.md).
+      # Keep the list in sync with the assets below
+      - name: Attest release assets
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            dist/elixir-on-cloud-brand-kit.pdf
+            dist/elixir-on-cloud-flyer-a5.pdf
+            dist/elixir-on-cloud-poster-a0.pdf
+            dist/elixir-on-cloud-deck.pdf
+            release-inputs/elixir-on-cloud-brand-kit.zip
+            release-inputs/previews/brand-kit-p1.png
+            release-inputs/previews/brand-kit-p2.png
+            release-inputs/previews/flyer-front.png
+            release-inputs/previews/flyer-back.png
+            release-inputs/previews/poster-a0.png
+      # Created as a draft with all assets, published last (immutable
+      # releases take no assets afterwards)
+      - name: Create release
+        uses: elixir-cloud-aai/.github/actions/publish-release@dcd7fa1486ed33b3d7f680d00510de71bfbfb82e # v1.3.0
+        with:
+          notes: docs/releases/${{ needs.prepare.outputs.version }}.md
+          commit: ${{ needs.prepare.outputs.sha }}
+          # Keep in sync with `tests/test_dist.py` and `build/previews.py`
+          assets: |
+            dist/elixir-on-cloud-brand-kit.pdf
+            dist/elixir-on-cloud-flyer-a5.pdf
+            dist/elixir-on-cloud-poster-a0.pdf
+            dist/elixir-on-cloud-deck.pdf
+            release-inputs/elixir-on-cloud-brand-kit.zip
+            release-inputs/previews/brand-kit-p1.png
+            release-inputs/previews/brand-kit-p2.png
+            release-inputs/previews/flyer-front.png
+            release-inputs/previews/flyer-back.png
+            release-inputs/previews/poster-a0.png

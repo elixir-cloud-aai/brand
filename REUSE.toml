@@ -50,6 +50,17 @@ path = [
 SPDX-FileCopyrightText = "2026 ELIXIR On-Cloud <cloud-service@elixir-europe.org>"
 SPDX-License-Identifier = "Apache-2.0"
 
+# Two Lucide icons (cloud, history; lucide-static 0.460.0, lucide.dev) whose path data
+# build/deck_assets.py carries for the deck's slide 3: ISC (LICENSES/ISC.txt)
+[[annotations]]
+path = "build/deck_assets.py"
+SPDX-FileCopyrightText = [
+    "2026 ELIXIR On-Cloud <cloud-service@elixir-europe.org>",
+    "2022 Lucide Contributors",
+    "2013-2022 Cole Bemis",
+]
+SPDX-License-Identifier = "Apache-2.0 AND ISC"
+
 # Fonts (unchanged files from Google Fonts) and their licence texts
 [[annotations]]
 path = ["fonts/OpenSans-*.ttf", "fonts/OFL-OpenSans.txt"]

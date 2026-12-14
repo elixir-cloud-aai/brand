@@ -2,7 +2,7 @@
 # request title, lint (the pre-commit hooks: ruff, REUSE, markdownlint,
 # actionlint, gitleaks and the file checks; the citation metadata), a smoke
 # test of the build scripts that needs no third-party logos (they are not in
-# this repository), and the unit tests. The gate `passed` ("CI passed") is
+# this repository), the unit tests, and a build of the release inputs. The gate `passed` ("CI passed") is
 # the only required check. No `paths:` filters, so that the gate always
 # reports; skip jobs with `if:` instead (and allow the skip in the gate). Runs also when a pull request is
 # edited, so that the title check follows the title. Fork-safe: no job needs
@@ -136,7 +136,7 @@ jobs:
           .venv/bin/python -I -c '
           import sys
           sys.path.insert(0, "build")
-          import logopaths, kit, geo, brandkit, flyer, poster, deck, deck_assets, exports
+          import logopaths, kit, geo, brandkit, flyer, poster, deck, deck_assets, deck_round3, deck_round4, deck_image_carrier, exports, release_zip, previews, compare_release_inputs
           print("imports ok")
           '
       # Required fields, relative paths only, our own logos resolve
@@ -148,7 +148,8 @@ jobs:
   # Unit tests of the logo resolver (pytest, a dev dependency)
   test:
     name: Unit tests
-    runs-on: ubuntu-latest
+    # The Ubuntu release of the pinned packages (build/release-tools.env)
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - name: Check out repository
@@ -165,15 +166,69 @@ jobs:
           version-file: uv.lock
       - name: Install dependencies
         run: uv sync --locked --python "$(which python)"
+      # Poppler (pdfinfo, pdftotext) for the deck PDF test, which fails
+      # without it when CI is set; pinned (build/release-tools.env)
+      - name: Install ImageMagick and Poppler
+        run: build/install_apt_tools.sh
       - name: Run unit tests
         run: .venv/bin/python -m pytest
+
+  # The release inputs that the release workflow builds from the tagged
+  # commit (build/release_inputs.sh: the brand-kit ZIP with the logo and icon
+  # files rendered from our own SVG masters, and the PNG previews of the PDFs
+  # in dist/), built here on every pull request and push, so that a broken
+  # build shows before a tag. The same local action as the release workflow
+  # (.github/actions/build-release-inputs), with the pinned tools of
+  # build/release-tools.env; versions.txt in the artifact logs them
+  release-inputs:
+    name: Release inputs
+    # The Ubuntu release of the pinned packages (build/release-tools.env)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Set up uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version-file: uv.lock
+      - name: Install dependencies
+        run: uv sync --locked --python "$(which python)"
+      - name: Build and check release inputs
+        uses: ./.github/actions/build-release-inputs
+        with:
+          out-dir: ${{ runner.temp }}/release-inputs
+      - name: Upload release inputs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-inputs
+          path: ${{ runner.temp }}/release-inputs/
+          if-no-files-found: error
+          include-hidden-files: true
+          overwrite: true
+      # A failed build's partial output and logs, under a name that says so
+      - name: Upload partial release inputs
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-inputs-failed
+          path: ${{ runner.temp }}/release-inputs/
+          if-no-files-found: ignore
+          include-hidden-files: true
+          overwrite: true
 
   passed:
     name: CI passed
     runs-on: ubuntu-latest
     timeout-minutes: 5
     if: always()
-    needs: [title, lint, smoke, test]
+    needs: [title, lint, smoke, test, release-inputs]
     permissions: {}
     steps:
       - name: Check results of all jobs

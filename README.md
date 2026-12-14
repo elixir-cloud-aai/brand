@@ -132,9 +132,8 @@ Writing: UK spelling, sentence case, no Oxford comma, no ampersands, en dashes, 
 - **Funding line** always next to the ELIXIR logo, verbatim (wording sheet).
 - **Files:** in this repository, `logos/*.svg` (SVG masters). In the release ZIP: `logos/svg/`,
   `logos/png/<height>/` (32-2048 px) and `logos/ico/` (logomark), each as `<variant>-trimmed` and
-  `<variant>-clearspace`. `build/exports.sh` builds and packages them
-  (`out/elixir-on-cloud-brand-kit.zip`: PDF, this guide, logos, icons); run it after
-  `out/brand-kit.pdf` is rebuilt.
+  `<variant>-clearspace`. `build/release_inputs.sh` renders and packages them with the brand-kit
+  PDF of `dist/`, this guide and the licences (see "Release inputs").
 
 ### Icons
 
@@ -168,8 +167,8 @@ orange. Dark areas only, top-right, 30–60 % opacity, never behind body text.
 
 The builds write SVG masters into `out/` (git-ignored); Inkscape renders them to PDF and PNG.
 
-Requirements: Python 3.13 and [uv](https://docs.astral.sh/uv/); Inkscape 1.4, ImageMagick 7,
-`pdfunite` (Poppler) and `zip` for the PDFs, PNGs, ICOs and the ZIP; LibreOffice for deck
+Requirements: Python 3.13 and [uv](https://docs.astral.sh/uv/); Inkscape 1.4, ImageMagick and
+Poppler (`pdfunite`, `pdftocairo`) for the PDFs, PNGs, ICOs and previews; LibreOffice for deck
 previews; the fonts of [`fonts/`](fonts/) installed for Inkscape (it renders live Open Sans text).
 
 **Third-party logo files are not in this repository; the PDFs in [`dist/`](dist/) show them as
@@ -187,9 +186,9 @@ manifest; `EOC_DECK_TEMPLATE` and `EOC_ELIXIR_STD_SLIDES` override them).
 uv sync
 export EOC_LOGO_DIR=/path/to/logos
 uv run python build/logopaths.py check
-# Brand kit (2 A3 pages), then logo and icon exports and the ZIP
+# Brand kit (2 A3 pages): out/brand-kit.pdf
 uv run python build/brandkit.py && build/render.sh brand-kit-p1 && build/render.sh brand-kit-p2 \
-  && pdfunite out/brand-kit-p1.pdf out/brand-kit-p2.pdf out/brand-kit.pdf && build/exports.sh
+  && pdfunite out/brand-kit-p1.pdf out/brand-kit-p2.pdf out/brand-kit.pdf
 # Flyer (A5, two-sided): out/flyer-a5.pdf
 build/flyer.sh
 # Poster (A0): out/poster-a0.svg, then PDF and a 50 dpi preview
@@ -204,7 +203,8 @@ changes.
 
 ### Producing `dist/`
 
-The final PDFs in [`dist/`](dist/) are the build outputs, renamed:
+[`dist/`](dist/) holds the reviewed PDFs that a release attaches as they are. They are the
+build outputs, renamed:
 
 | Build output | `dist/` |
 |---|---|
@@ -213,17 +213,94 @@ The final PDFs in [`dist/`](dist/) are the build outputs, renamed:
 | `out/poster-a0.pdf` | `elixir-on-cloud-poster-a0.pdf` |
 | PDF export of the Google Slides deck | `elixir-on-cloud-deck.pdf` |
 
-The deck is finished in Google Slides from `out/elixir-on-cloud-deck.pptx`; its PDF export goes
-into `dist/`. `build/deck_preview.sh` renders a LibreOffice preview of the PPTX, which is not the
-released deck.
+Nothing else generated is committed: the release workflow builds the brand-kit ZIP and the
+previews from the tagged commit (below).
+
+### Release inputs
+
+`build/release_inputs.sh` builds the assets of a release besides the PDFs, from committed files
+only (no third-party logo; it fails if a build would need one):
+
+- the **brand-kit ZIP** (`elixir-on-cloud-brand-kit.zip`): the brand-kit PDF of `dist/`, this
+  guide, `LICENSES/` and every logo and icon file, rendered from our own SVG masters (SVG; PNG by
+  Inkscape; logomark ICOs by ImageMagick) and packaged by `build/release_zip.py`;
+- the **PNG previews** of the brand kit, flyer and poster, rendered from the PDFs of `dist/`
+  by Poppler's `pdftocairo` (`build/previews.py`).
+
+```sh
+uv sync
+build/release_inputs.sh          # writes out/release-inputs/ (ZIP, previews/, SHA256SUMS)
+```
+
+It needs Inkscape 1.4 (`INKSCAPE`, default `inkscape`), ImageMagick and Poppler. The output
+folder is replaced on each run; the script refuses a folder in the repository's tracked folders
+and a non-empty folder that it didn't write (`--check-out-dir` only checks one).
+
+CI and the release workflow build with the same local action
+([`.github/actions/build-release-inputs`](.github/actions/build-release-inputs/action.yml)) on
+Ubuntu 24.04, with the tools pinned in [`build/release-tools.env`](build/release-tools.env): the
+Inkscape AppImage (installed and checked by `build/install_inkscape.sh`), and exact package
+versions of ImageMagick and Poppler from the [Ubuntu snapshot archive](https://snapshot.ubuntu.com/)
+at a fixed date (`build/install_apt_tools.sh`); `versions.txt` in the output records the versions.
+Inkscape sees only the fonts of [`fonts/`](fonts/) and its default preferences. CI builds the
+inputs on every pull request and push (artifact `release-inputs`, uploaded only when the build
+and its checks pass; a failed build uploads what it has as `release-inputs-failed`), so that a
+broken build shows before a tag.
+
+`build/compare_release_inputs.py` compares two builds, for example a fork's dry run of the
+release workflow against a local build: missing or extra files, byte equality of SVGs, ICOs and
+the other members, and pixel differences of PNGs (and of the images in ICOs whose bytes differ);
+it exits with 1 above its thresholds (see its help).
+
+```sh
+uv run python build/compare_release_inputs.py \
+  --zip <first>/elixir-on-cloud-brand-kit.zip <second>/elixir-on-cloud-brand-kit.zip \
+  --previews <first>/previews <second>/previews
+```
+
+The deck is finished in Google Slides (see "Slide template"); its PDF export goes into `dist/`.
+`build/deck.py` builds the first version of the deck (`out/elixir-on-cloud-deck.pptx`), and
+`build/deck_round3.py` and `build/deck_round4.py` write the Slides API requests that applied later
+reviews to the Google deck in place. The Slides API inserts images only from URLs Google can
+fetch: `build/deck_image_carrier.py` packs deck graphics into a PPTX that, uploaded to Drive as
+Google Slides, gives them such URLs. `build/deck_preview.sh` renders a LibreOffice preview of the
+PPTX, which is not the released deck.
+
+### Slide template
+
+The slide deck is a Google Slides template: [make a copy][slides-copy] to give a talk, or
+[view it][slides-view]. The template is the master of the deck: `build/deck.py`,
+`build/deck_round3.py` and `build/deck_round4.py` built its graphics and record the reviews; later
+changes go into the template. Slide 1 holds the placeholders "Speaker name" and "Event · date";
+fill them in your copy. The hidden "[Live demo]" divider is skipped when presenting.
+
+The released PDF (`dist/elixir-on-cloud-deck.pdf`) is made from a copy of the template:
+
+1. Make a copy of the template.
+2. In the copy, delete the speaker and event placeholders on slide 1 and the hidden "[Live demo]"
+   divider (Google's PDF export includes skipped slides).
+3. Rename the copy "ELIXIR On-Cloud slide deck": the PDF's title comes from the file name.
+4. Export it (File > Download > PDF document) and save it as `dist/elixir-on-cloud-deck.pdf`.
+5. Check the PDF: no placeholder or hidden slide, and its title (`pdfinfo`).
 
 ## Releases
 
 Each release holds the final PDFs in [`dist/`](dist/) and attaches them, with the brand-kit ZIP
 (logos and icons as SVG and PNG, logomarks also as ICO) and PNG previews, to its
-[GitHub release][releases]. In
-release 1.0.0, the slide deck PDF (`dist/elixir-on-cloud-deck.pdf`) is a pre-review version: the
-deck has not been reviewed yet ([#3](https://github.com/elixir-cloud-aai/brand/issues/3)).
+[GitHub release][releases]. The release workflow publishes it from a signed version tag, after a
+maintainer's approval, with the PDFs of the tagged commit and the brand-kit ZIP and previews it
+builds from that commit, and attests each attached file's
+build provenance; the steps are in [`docs/contributing/index.md`](docs/contributing/index.md),
+"Releases". To check that a downloaded file comes from this repository's release workflow:
+
+```sh
+gh attestation verify elixir-on-cloud-deck.pdf --repo elixir-cloud-aai/brand \
+  --signer-workflow elixir-cloud-aai/brand/.github/workflows/release.yml
+```
+
+From release 1.1.0, the slide deck PDF is the reviewed deck
+([#3](https://github.com/elixir-cloud-aai/brand/issues/3)); in release 1.0.0 it was a pre-review
+version.
 
 ## Third-party logos
 
@@ -258,8 +335,8 @@ This repository follows the [REUSE](https://reuse.software/) specification
 ([`REUSE.toml`](REUSE.toml), texts in [`LICENSES/`](LICENSES/)):
 
 - designs and texts (icons, wording, brand guide, release notes): [CC BY 4.0][badge-url-license-cc]
-- the final PDFs in `dist/` and the release assets made from them (PNG previews, the PDF in the
-  brand-kit ZIP): `CC-BY-4.0 AND LicenseRef-ELIXIR-Trademark AND
+- the final PDFs in `dist/` and the release assets made from them (the PNG previews, the PDF in
+  the brand-kit ZIP): `CC-BY-4.0 AND LicenseRef-ELIXIR-Trademark AND
   LicenseRef-ThirdPartyLogos`: the designs are CC BY 4.0; the ELIXIR On-Cloud logos and the logos
   of partners, tools, funders and ELIXIR that they show stay their owners' property and are not
   licensed under CC BY ([`LICENSES/LicenseRef-ThirdPartyLogos.txt`](LICENSES/LicenseRef-ThirdPartyLogos.txt))
@@ -267,7 +344,12 @@ This repository follows the [REUSE](https://reuse.software/) specification
   pack; all rights reserved
   ([`LICENSES/LicenseRef-ELIXIR-Trademark.txt`](LICENSES/LicenseRef-ELIXIR-Trademark.txt)). They
   may be used unchanged to refer to ELIXIR On-Cloud; other uses need ELIXIR's permission
+- the logo and icon files of the brand-kit ZIP, rendered from `logos/` and `icons/`: the icons
+  CC BY 4.0, the logos as the logos above (`CC-BY-4.0 AND LicenseRef-ELIXIR-Trademark`)
 - build scripts and configuration: [Apache-2.0][badge-url-license-apache]
+- the Lucide icons "cloud" and "history" ([Lucide](https://lucide.dev/) 0.460.0), whose path data
+  [`build/deck_assets.py`](build/deck_assets.py) carries for the deck's work-package graphic:
+  [ISC](LICENSES/ISC.txt), copyright Lucide Contributors and, for portions from Feather, Cole Bemis
 - fonts: [SIL Open Font License 1.1](LICENSES/OFL-1.1.txt), with each font's own licence file in
   [`fonts/`](fonts/)
 - map data: Natural Earth, public domain
@@ -295,3 +377,5 @@ Contributions are welcome! See the organisation's [contributing guide][contribut
 [code-of-conduct]: <https://github.com/elixir-cloud-aai/.github/blob/main/CODE_OF_CONDUCT.md>
 [contributing]: <https://github.com/elixir-cloud-aai/.github/blob/main/CONTRIBUTING.md>
 [releases]: <https://github.com/elixir-cloud-aai/brand/releases>
+[slides-copy]: <https://docs.google.com/presentation/d/10lzQJc3k9cU4cWYsebr3TKruZQrlt3JnTNgWkfUJk2M/copy>
+[slides-view]: <https://docs.google.com/presentation/d/10lzQJc3k9cU4cWYsebr3TKruZQrlt3JnTNgWkfUJk2M/view>

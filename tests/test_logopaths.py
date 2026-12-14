@@ -2,14 +2,11 @@
 
 from __future__ import annotations
 
-import sys
 from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "build"))
-
-import logopaths  # noqa: E402
+import logopaths
 
 MANIFEST = """
 [svg."own/logo.svg"]
@@ -46,6 +43,7 @@ def manifest(tmp_path, monkeypatch):
     monkeypatch.setattr(logopaths, "OWN_LOGOS", tmp_path / "own")
     monkeypatch.delenv("EOC_LOGO_DIR", raising=False)
     monkeypatch.delenv("EOC_TEST_TEMPLATE", raising=False)
+    monkeypatch.delenv("EOC_OWN_LOGOS_ONLY", raising=False)
     use()
     yield use
     logopaths.manifest.cache_clear()
@@ -105,6 +103,25 @@ def test_existing_file_resolves(manifest, monkeypatch, tmp_path):
     (tmp_path / "lib" / "tech" / "thing.svg").write_text("<svg/>")
     monkeypatch.setenv("EOC_LOGO_DIR", str(tmp_path / "lib"))
     assert logopaths.svg("tech/thing.svg").is_file()
+
+
+def test_own_logos_only_refuses_third_party(manifest, monkeypatch, tmp_path):
+    monkeypatch.setenv("EOC_OWN_LOGOS_ONLY", "1")
+    monkeypatch.setenv("EOC_LOGO_DIR", str(tmp_path / "lib"))
+    with pytest.raises(logopaths.ThirdPartyLogoError, match=r"tech/thing\.svg"):
+        logopaths.resolve("svg", "tech/thing.svg", must_exist=False)
+
+
+def test_own_logos_only_refuses_env_override(manifest, monkeypatch, tmp_path):
+    monkeypatch.setenv("EOC_OWN_LOGOS_ONLY", "1")
+    monkeypatch.setenv("EOC_TEST_TEMPLATE", str(tmp_path / "my.pptx"))
+    with pytest.raises(logopaths.ThirdPartyLogoError):
+        logopaths.resolve("template", "slides", must_exist=False)
+
+
+def test_own_logos_only_allows_own(manifest, monkeypatch, tmp_path):
+    monkeypatch.setenv("EOC_OWN_LOGOS_ONLY", "1")
+    assert logopaths.resolve("svg", "own/logo.svg", must_exist=False) == tmp_path / "own" / "logo.svg"
 
 
 def test_unknown_key(manifest):

@@ -31,9 +31,8 @@ keywords:
   - flyer
   - poster
   - slides
-license:
-  - CC-BY-4.0
-  - Apache-2.0
-  - OFL-1.1
-version: "1.0.0"
+# One licence, as a single string (Zenodo rejects lists): designs and texts;
+# the abstract names the other licences
+license: CC-BY-4.0
+version: "1.1.0"
 date-released: "2026-12-13"
