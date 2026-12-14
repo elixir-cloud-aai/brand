@@ -8,6 +8,7 @@
 
 Usage: deck_round4.py <where-ecp contentUrl> <dy pt>   (prints the JSON request list)
 """
+
 import json
 import sys
 from pathlib import Path
@@ -24,24 +25,53 @@ OLD_PROG_X = 420.0  # round-3 x of the Priority Area icon (pt)
 def main(url: str, dy: float) -> list[dict]:
     g = deck.L["where"]
     from PIL import Image
+
     with Image.open(Path(__file__).resolve().parents[1] / "out" / "deck-assets" / "where-ecp.png") as im:
         pw, ph = (v * 72 / 300 for v in im.size)  # the PNG's own size in pt (300 dpi)
-    r: list[dict] = [{"updatePageElementTransform": {
-        "objectId": oid, "applyMode": "RELATIVE",
-        "transform": {"scaleX": 1, "scaleY": 1, "translateX": 0, "translateY": round(dy * EMU), "unit": "EMU"}}}
-        for oid in TRUST_TEXT]
+    r: list[dict] = [
+        {
+            "updatePageElementTransform": {
+                "objectId": oid,
+                "applyMode": "RELATIVE",
+                "transform": {"scaleX": 1, "scaleY": 1, "translateX": 0, "translateY": round(dy * EMU), "unit": "EMU"},
+            }
+        }
+        for oid in TRUST_TEXT
+    ]
     r.append({"deleteObject": {"objectId": OLD_GRAPHIC}})
-    r.append({"createImage": {"objectId": NEW_GRAPHIC, "url": url, "elementProperties": {
-        "pageObjectId": "p3",
-        "size": {"width": {"magnitude": round(pw * EMU), "unit": "EMU"},
-                 "height": {"magnitude": round(ph * EMU), "unit": "EMU"}},
-        "transform": {"scaleX": 1, "scaleY": 1, "translateX": round(g["x"] * EMU),
-                      "translateY": round(g["y"] * EMU), "unit": "EMU"}}}})
+    r.append(
+        {
+            "createImage": {
+                "objectId": NEW_GRAPHIC,
+                "url": url,
+                "elementProperties": {
+                    "pageObjectId": "p3",
+                    "size": {
+                        "width": {"magnitude": round(pw * EMU), "unit": "EMU"},
+                        "height": {"magnitude": round(ph * EMU), "unit": "EMU"},
+                    },
+                    "transform": {
+                        "scaleX": 1,
+                        "scaleY": 1,
+                        "translateX": round(g["x"] * EMU),
+                        "translateY": round(g["y"] * EMU),
+                        "unit": "EMU",
+                    },
+                },
+            }
+        }
+    )
     # move the Priority Area label by the icon's shift; RELATIVE keeps the box's own size and scale
     dx = deck.where_prog_x()[1] - OLD_PROG_X
-    r.append({"updatePageElementTransform": {
-        "objectId": "r3_s3_prog1", "applyMode": "RELATIVE",
-        "transform": {"scaleX": 1, "scaleY": 1, "translateX": round(dx * EMU), "translateY": 0, "unit": "EMU"}}})
+    r.append(
+        {
+            "updatePageElementTransform": {
+                "objectId": "r3_s3_prog1",
+                "applyMode": "RELATIVE",
+                "transform": {"scaleX": 1, "scaleY": 1, "translateX": round(dx * EMU), "translateY": 0, "unit": "EMU"},
+            }
+        }
+    )
     return r
 
 

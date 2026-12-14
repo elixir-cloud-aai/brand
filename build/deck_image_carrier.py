@@ -7,6 +7,7 @@ to Drive converted to Google Slides; a Slides read of that copy gives each pictu
 
 Usage: deck_image_carrier.py <out.pptx> <png name> [<png name> ...]
 """
+
 import sys
 from pathlib import Path
 
@@ -26,8 +27,7 @@ def main(out: str, names: list[str]) -> None:
         f = ASSETS / f"{n}.png"
         with Image.open(f) as im:
             w, h = im.size
-        pic = s.shapes.add_picture(str(f), 0, 0, Emu(round(w * 72 / 300 * EMU_PT)),
-                                   Emu(round(h * 72 / 300 * EMU_PT)))
+        pic = s.shapes.add_picture(str(f), 0, 0, Emu(round(w * 72 / 300 * EMU_PT)), Emu(round(h * 72 / 300 * EMU_PT)))
         pic.name = n
         tb = s.shapes.add_textbox(0, Emu(6000000), Emu(3000000), Emu(400000))
         tb.text_frame.text = n
