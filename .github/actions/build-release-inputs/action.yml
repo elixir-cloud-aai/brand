@@ -26,6 +26,11 @@ runs:
         DIR: ${{ runner.temp }}/inkscape
       run: |
         inkscape="$(build/install_inkscape.sh "${DIR}")"
+        # One line naming an executable file, or GITHUB_ENV would get garbage
+        if [[ "${inkscape}" == *$'\n'* || ! -f "${inkscape}" || ! -x "${inkscape}" ]]; then
+          echo "error: install_inkscape.sh printed no single executable path: ${inkscape}" >&2
+          exit 1
+        fi
         echo "INKSCAPE=${inkscape}" >> "${GITHUB_ENV}"
     - name: Build release inputs
       shell: bash
