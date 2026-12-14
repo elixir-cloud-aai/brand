@@ -4,7 +4,7 @@
 # Usage: build/install_inkscape.sh <folder>   (safe to re-run: a checked download is reused)
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
-# shellcheck source=release-tools.env
+# shellcheck source-path=SCRIPTDIR source=release-tools.env
 source "${root}/build/release-tools.env"
 dir="${1:?usage: install_inkscape.sh <folder>}"
 mkdir -p "${dir}"
