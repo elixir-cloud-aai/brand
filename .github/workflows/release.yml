@@ -1,7 +1,8 @@
-# Release when a version tag (`vX.Y.Z`, or `vX.Y.ZrcN` and the like for
-# pre-releases) is pushed. `prepare` checks the tag (annotated, signature
-# verified by GitHub, on a commit of `main` for which CI passed on `dev`),
-# the version in `CITATION.cff` and `pyproject.toml` and the curated notes
+# Release when a version tag `vX.Y.Z` is pushed (no pre-releases: the
+# version must be X.Y.Z, tests/test_release.py). `prepare` checks the tag
+# (annotated, signature verified by GitHub, on a commit of `main` for which
+# CI passed on `dev`), the version in `CITATION.cff` and `pyproject.toml`
+# and the curated notes
 # `docs/releases/<version>.md` with the shared actions of
 # elixir-cloud-aai/.github, then runs the tests of the citation metadata
 # (Zenodo archives the release with them), of `dist/` and of the release

@@ -85,8 +85,8 @@ files before the tag), and the brand-kit ZIP and the PNG previews, which the wor
    previews (`build/release_inputs.sh`, pinned tools) and checks them. `publish`
    checks that the files it downloads are those `prepare` built (by checksum), waits for
    **approval in the `release` environment** (Actions run, "Review deployments"), then creates the
-   release with the curated notes, GitHub's generated notes and the assets: the four PDFs, the
-   brand-kit ZIP and the five PNG previews. Before that, it attests each asset's build provenance
+   release with the curated notes, GitHub's generated notes and the assets: the PDFs of `dist/`,
+   the brand-kit ZIP and the PNG previews. Before that, it attests each asset's build provenance
    (GitHub artifact attestations, signed with Sigstore).
 6. Check the attestations of the published files, for example:
 

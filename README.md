@@ -203,7 +203,7 @@ changes.
 
 ### Producing `dist/`
 
-[`dist/`](dist/) holds the four reviewed PDFs that a release attaches as they are. They are the
+[`dist/`](dist/) holds the reviewed PDFs that a release attaches as they are. They are the
 build outputs, renamed:
 
 | Build output | `dist/` |
@@ -224,7 +224,7 @@ only (no third-party logo; it fails if a build would need one):
 - the **brand-kit ZIP** (`elixir-on-cloud-brand-kit.zip`): the brand-kit PDF of `dist/`, this
   guide, `LICENSES/` and every logo and icon file, rendered from our own SVG masters (SVG; PNG by
   Inkscape; logomark ICOs by ImageMagick) and packaged by `build/release_zip.py`;
-- the five **PNG previews** of the brand kit, flyer and poster, rendered from the PDFs of `dist/`
+- the **PNG previews** of the brand kit, flyer and poster, rendered from the PDFs of `dist/`
   by Poppler's `pdftocairo` (`build/previews.py`).
 
 ```sh
@@ -270,8 +270,8 @@ PPTX, which is not the released deck.
 The slide deck is a Google Slides template: [make a copy][slides-copy] to give a talk, or
 [view it][slides-view]. The template is the master of the deck: `build/deck.py`,
 `build/deck_round3.py` and `build/deck_round4.py` built its graphics and record the reviews; later
-changes go into the template. Slide 1 holds the placeholders "Speaker name" and "Event · date"; fill them
-in your copy. The hidden "[Live demo]" divider is skipped when presenting.
+changes go into the template. Slide 1 holds the placeholders "Speaker name" and "Event · date";
+fill them in your copy. The hidden "[Live demo]" divider is skipped when presenting.
 
 The released PDF (`dist/elixir-on-cloud-deck.pdf`) is made from a copy of the template:
 
