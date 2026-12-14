@@ -19,7 +19,8 @@ details.
   organisation's shared release actions, after approval in the `release`
   environment; every asset comes from the tagged commit: the PDFs of `dist/`,
   and the brand-kit ZIP and the PNG previews, which the workflow builds
-  (`build/release_inputs.sh`; CI builds them on every change); each attached
+  (`build/release_inputs.sh`, with pinned Inkscape, ImageMagick and Poppler;
+  CI builds them on every change); each attached
   file gets an attestation of its build provenance.
 - `CITATION.cff` names one licence (CC-BY-4.0), as Zenodo needs it (#9);
   release 1.0.0 got no DOI, as Zenodo rejected the list of three licences.

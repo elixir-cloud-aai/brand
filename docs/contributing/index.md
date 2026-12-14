@@ -82,7 +82,7 @@ files before the tag), and the brand-kit ZIP and the PNG previews, which the wor
    by GitHub, on `main`, CI passed for the commit on `dev`), the versions in `CITATION.cff` and
    `pyproject.toml`, the curated notes, the `release` environment (see below), the citation
    metadata as Zenodo needs it and the PDFs in `dist/`, then builds the brand-kit ZIP and the
-   previews (`build/release_inputs.sh`, pinned Inkscape AppImage) and checks them. `publish`
+   previews (`build/release_inputs.sh`, pinned tools) and checks them. `publish`
    checks that the files it downloads are those `prepare` built (by checksum), waits for
    **approval in the `release` environment** (Actions run, "Review deployments"), then creates the
    release with the curated notes, GitHub's generated notes and the assets: the four PDFs, the

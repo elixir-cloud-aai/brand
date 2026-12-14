@@ -1,0 +1,41 @@
+# Build and check the release inputs (build/release_inputs.sh: the brand-kit ZIP and the PNG
+# previews) with the pinned tools of build/release-tools.env: ImageMagick and Poppler from the
+# Ubuntu snapshot archive (build/install_apt_tools.sh, Ubuntu 24.04 runners only) and the Inkscape
+# AppImage (build/install_inkscape.sh). Shared by the CI workflow and the release workflow, so
+# that both build the same way. Needs the repository checked out and its virtual environment
+# (`uv sync`). Uses no other action.
+name: Build release inputs
+description: Build the brand-kit ZIP and the previews with the pinned tools and check them
+inputs:
+  out-dir:
+    description: Folder to write the release inputs into (replaced; see build/release_inputs.sh)
+    required: true
+  python:
+    description: Python with the project's dependencies
+    required: false
+    default: .venv/bin/python
+runs:
+  using: composite
+  steps:
+    - name: Install ImageMagick and Poppler
+      shell: bash
+      run: build/install_apt_tools.sh
+    - name: Install Inkscape
+      shell: bash
+      env:
+        DIR: ${{ runner.temp }}/inkscape
+      run: |
+        inkscape="$(build/install_inkscape.sh "${DIR}")"
+        echo "INKSCAPE=${inkscape}" >> "${GITHUB_ENV}"
+    - name: Build release inputs
+      shell: bash
+      env:
+        OUT: ${{ inputs.out-dir }}
+        PYTHON: ${{ inputs.python }}
+      run: build/release_inputs.sh "${OUT}"
+    - name: Check release inputs
+      shell: bash
+      env:
+        EOC_RELEASE_INPUTS: ${{ inputs.out-dir }}
+        PYTHON: ${{ inputs.python }}
+      run: '"${PYTHON}" -m pytest -rs tests/test_release_inputs.py'

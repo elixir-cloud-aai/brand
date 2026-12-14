@@ -15,9 +15,9 @@
 # Every asset comes from the tagged commit: the PDFs of `dist/` as they are,
 # and the brand-kit ZIP and the PNG previews, which `prepare` builds: the
 # logo and icon files rendered from our own SVG masters (pinned Inkscape
-# AppImage, `build/release-tools.env`; ImageMagick from apt), packaged with
+# AppImage and ImageMagick, `build/release-tools.env`), packaged with
 # the brand-kit PDF, `README.md` and `LICENSES/`, and the previews rendered
-# from the PDFs (Poppler). No third-party logo is read (the designs need
+# from the PDFs (pinned Poppler). No third-party logo is read (the designs need
 # them, so the PDFs themselves are committed).
 #
 # Releases are immutable (a repository setting) and release tags too (tag
@@ -42,7 +42,8 @@ concurrency:
 jobs:
   prepare:
     name: Prepare release
-    runs-on: ubuntu-latest
+    # The Ubuntu release of the pinned packages (build/release-tools.env)
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
       contents: read
@@ -120,38 +121,32 @@ jobs:
       - name: Install dependencies
         run: uv sync --locked --python "$(which python)"
       # ImageMagick (ICOs) and Poppler (previews; pdfinfo and pdftotext for
-      # the deck PDF test, which fails without them when CI is set)
+      # the deck PDF test, which fails without them when CI is set), pinned
+      # in build/release-tools.env (Ubuntu snapshot archive)
       - name: Install ImageMagick and Poppler
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes --no-install-recommends imagemagick poppler-utils
+        run: build/install_apt_tools.sh
       # CITATION.cff as Zenodo accepts it (a single licence string, among
       # others; release 1.0.0 got no DOI for a list), the PDFs of `dist/`,
       # the versions, the asset lists of this workflow and the deck PDF
       - name: Check citation metadata and release metadata
         run: .venv/bin/python -m pytest tests/test_citation.py tests/test_dist.py tests/test_release.py
-      # The pinned AppImage (build/release-tools.env), checked by SHA-256
-      - name: Install Inkscape
-        run: |
-          inkscape="$(build/install_inkscape.sh "${RUNNER_TEMP}/inkscape")"
-          echo "INKSCAPE=${inkscape}" >> "${GITHUB_ENV}"
-      - name: Build release inputs
-        env:
-          PYTHON: .venv/bin/python
-        run: build/release_inputs.sh "${RUNNER_TEMP}/release-inputs"
-      - name: Check release inputs
+      # The same local action as CI: pinned tools, build, tests of the outputs
+      - name: Build and check release inputs
+        uses: ./.github/actions/build-release-inputs
+        with:
+          out-dir: ${{ runner.temp }}/release-inputs
+      - name: Record release inputs
         id: inputs
         env:
-          EOC_RELEASE_INPUTS: ${{ runner.temp }}/release-inputs
+          DIR: ${{ runner.temp }}/release-inputs
         run: |
-          .venv/bin/python -m pytest -rs tests/test_release_inputs.py
           # The artifact holds exactly the assets and their checksum file; the
-          # logs go into an artifact of their own
+          # logs go into an artifact of their own, the marker file goes
           mkdir -p "${RUNNER_TEMP}/release-inputs-logs"
-          mv "${EOC_RELEASE_INPUTS}/versions.txt" "${EOC_RELEASE_INPUTS}/inkscape.log" \
-              "${RUNNER_TEMP}/release-inputs-logs/"
+          mv "${DIR}/versions.txt" "${DIR}/inkscape.log" "${RUNNER_TEMP}/release-inputs-logs/"
+          rm "${DIR}/.release-inputs"
           # For `publish` to check the downloaded files against
-          echo "sha256=$(sha256sum "${EOC_RELEASE_INPUTS}/SHA256SUMS" | cut -d ' ' -f 1)" >> "${GITHUB_OUTPUT}"
+          echo "sha256=$(sha256sum "${DIR}/SHA256SUMS" | cut -d ' ' -f 1)" >> "${GITHUB_OUTPUT}"
       - name: Upload release inputs
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

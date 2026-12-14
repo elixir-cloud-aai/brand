@@ -148,7 +148,8 @@ jobs:
   # Unit tests of the logo resolver (pytest, a dev dependency)
   test:
     name: Unit tests
-    runs-on: ubuntu-latest
+    # The Ubuntu release of the pinned packages (build/release-tools.env)
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - name: Check out repository
@@ -166,11 +167,9 @@ jobs:
       - name: Install dependencies
         run: uv sync --locked --python "$(which python)"
       # Poppler (pdfinfo, pdftotext) for the deck PDF test, which fails
-      # without it when CI is set
-      - name: Install Poppler
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes --no-install-recommends poppler-utils
+      # without it when CI is set; pinned (build/release-tools.env)
+      - name: Install ImageMagick and Poppler
+        run: build/install_apt_tools.sh
       - name: Run unit tests
         run: .venv/bin/python -m pytest
 
@@ -178,12 +177,13 @@ jobs:
   # commit (build/release_inputs.sh: the brand-kit ZIP with the logo and icon
   # files rendered from our own SVG masters, and the PNG previews of the PDFs
   # in dist/), built here on every pull request and push, so that a broken
-  # build shows before a tag. Pinned Inkscape AppImage
-  # (build/release-tools.env); ImageMagick and Poppler from apt, their
-  # versions logged (versions.txt in the artifact)
+  # build shows before a tag. The same local action as the release workflow
+  # (.github/actions/build-release-inputs), with the pinned tools of
+  # build/release-tools.env; versions.txt in the artifact logs them
   release-inputs:
     name: Release inputs
-    runs-on: ubuntu-latest
+    # The Ubuntu release of the pinned packages (build/release-tools.env)
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - name: Check out repository
@@ -200,22 +200,10 @@ jobs:
           version-file: uv.lock
       - name: Install dependencies
         run: uv sync --locked --python "$(which python)"
-      - name: Install ImageMagick and Poppler
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes --no-install-recommends imagemagick poppler-utils
-      - name: Install Inkscape
-        run: |
-          inkscape="$(build/install_inkscape.sh "${RUNNER_TEMP}/inkscape")"
-          echo "INKSCAPE=${inkscape}" >> "${GITHUB_ENV}"
-      - name: Build release inputs
-        env:
-          PYTHON: .venv/bin/python
-        run: build/release_inputs.sh "${RUNNER_TEMP}/release-inputs"
-      - name: Check release inputs
-        env:
-          EOC_RELEASE_INPUTS: ${{ runner.temp }}/release-inputs
-        run: .venv/bin/python -m pytest -rs tests/test_release_inputs.py
+      - name: Build and check release inputs
+        uses: ./.github/actions/build-release-inputs
+        with:
+          out-dir: ${{ runner.temp }}/release-inputs
       - name: Upload release inputs
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -223,6 +211,7 @@ jobs:
           name: release-inputs
           path: ${{ runner.temp }}/release-inputs/
           if-no-files-found: error
+          include-hidden-files: true
           overwrite: true
 
   passed:

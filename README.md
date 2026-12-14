@@ -232,12 +232,19 @@ uv sync
 build/release_inputs.sh          # writes out/release-inputs/ (ZIP, previews/, SHA256SUMS)
 ```
 
-It needs Inkscape 1.4 (`INKSCAPE`, default `inkscape`), ImageMagick and Poppler. CI and the release
-workflow use the Inkscape AppImage pinned in [`build/release-tools.env`](build/release-tools.env)
-(installed and checked by `build/install_inkscape.sh`), and ImageMagick and Poppler from the
-runner's packages; `versions.txt` in the output records the versions. Inkscape sees only the
-fonts of [`fonts/`](fonts/) and its default preferences. CI builds the inputs on every pull
-request and push (artifact `release-inputs`), so that a broken build shows before a tag.
+It needs Inkscape 1.4 (`INKSCAPE`, default `inkscape`), ImageMagick and Poppler. The output
+folder is replaced on each run; the script refuses a folder in the repository's tracked folders
+and a non-empty folder that it didn't write (`--check-out-dir` only checks one).
+
+CI and the release workflow build with the same local action
+([`.github/actions/build-release-inputs`](.github/actions/build-release-inputs/action.yml)) on
+Ubuntu 24.04, with the tools pinned in [`build/release-tools.env`](build/release-tools.env): the
+Inkscape AppImage (installed and checked by `build/install_inkscape.sh`), and exact package
+versions of ImageMagick and Poppler from the [Ubuntu snapshot archive](https://snapshot.ubuntu.com/)
+at a fixed date (`build/install_apt_tools.sh`); `versions.txt` in the output records the versions.
+Inkscape sees only the fonts of [`fonts/`](fonts/) and its default preferences. CI builds the
+inputs on every pull request and push (artifact `release-inputs`), so that a broken build shows
+before a tag.
 
 `build/compare_release_inputs.py` compares two builds, for example a fork's dry run of the
 release workflow against a local build: missing or extra files, byte equality of SVGs, ICOs and
