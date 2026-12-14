@@ -3,8 +3,14 @@
 # (the logo and icon files rendered from our own SVG masters, the brand-kit PDF of dist/, this
 # README and LICENSES/) and the PNG previews of the PDFs in dist/.
 #
-# Usage: build/release_inputs.sh [out-dir]   (default: out/release-inputs; replaced on each run)
-# Writes: elixir-on-cloud-brand-kit.zip, previews/*.png, SHA256SUMS, versions.txt, inkscape.log
+# Usage: build/release_inputs.sh [--check-out-dir] [out-dir]
+#   out-dir: default out/release-inputs of this repository; a relative path is taken from the
+#   caller's working directory. It is replaced on each run, so it must be empty, missing or an
+#   earlier output (with the marker file .release-inputs that this script writes); the repository
+#   root, a folder that holds it and a tracked top-level folder (or anything inside one) are
+#   refused. --check-out-dir only checks the folder and prints its absolute path.
+# Writes: elixir-on-cloud-brand-kit.zip, previews/*.png, SHA256SUMS, versions.txt, inkscape.log,
+# .release-inputs (the marker)
 #
 # Tools: Inkscape 1.4 ($INKSCAPE, default inkscape; CI installs the pinned AppImage with
 # build/install_inkscape.sh), ImageMagick (magick, or convert of ImageMagick 6), Poppler
@@ -16,9 +22,41 @@
 # fonts/ (a fontconfig file in the work folder, out/release-work/), not the system's, and its
 # default preferences, not the user's.
 set -euo pipefail
+marker=".release-inputs"
+check_only=0
+if [[ "${1:-}" == "--check-out-dir" ]]; then
+  check_only=1
+  shift
+fi
 root="$(cd "$(dirname "$0")/.." && pwd)"
+
+# The output folder, resolved against the caller's working directory before any cd
+out="${1:-${root}/out/release-inputs}"
+[[ "${out}" == /* ]] || out="${PWD}/${out}"
+refuse() { echo "error: refusing output folder ${out}: $1" >&2; exit 1; }
+out="$(realpath -m -s -- "${out}")"
+[[ ! -L "${out}" ]] || refuse "a symbolic link"
+out="$(realpath -m -- "${out}")"
+case "${root}/" in
+  "${out%/}/"*) refuse "it is or holds the repository" ;;
+esac
+while IFS= read -r top; do
+  case "${out}/" in
+    "${root}/${top}/"*) refuse "it is in the tracked folder ${top}/" ;;
+  esac
+done < <(git -C "${root}" ls-files 2> /dev/null | sed -n 's#/.*##p' | sort -u)
+if [[ -e "${out}" ]]; then
+  [[ -d "${out}" ]] || refuse "not a folder"
+  if [[ -n "$(ls -A "${out}")" && ! -f "${out}/${marker}" ]]; then
+    refuse "not empty and not an earlier output (no ${marker})"
+  fi
+fi
+if [[ "${check_only}" == 1 ]]; then
+  echo "${out}"
+  exit 0
+fi
+
 cd "${root}"
-out="${1:-out/release-inputs}"
 python="${PYTHON:-.venv/bin/python}"
 inkscape="${INKSCAPE:-inkscape}"
 if command -v magick > /dev/null; then
@@ -32,7 +70,7 @@ done
 
 rm -rf "${out}"
 mkdir -p "${out}"
-out="$(cd "${out}" && pwd)"
+echo "Written by build/release_inputs.sh; the folder is replaced on its next run" > "${out}/${marker}"
 work="${root}/out/release-work"
 rm -rf "${work}"
 mkdir -p "${work}/no-logos" "${work}/fontconfig"
