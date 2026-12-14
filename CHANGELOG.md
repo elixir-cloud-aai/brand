@@ -6,7 +6,7 @@ details.
 
 ## 1.1.0
 
-2026-12-13 · `<squash-commit>`
+2026-12-14 · `a479502`
 
 - Reviewed slide deck (#3): new title slide, problem and solution, the
   deck's place in the ELIXIR Compute Platform, a GA4GH slide, a lighter trust
